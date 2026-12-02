@@ -4,12 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.text.InputType
-import android.webkit.JavascriptInterface
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.LinearLayout
-import android.widget.TextView
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -29,7 +23,7 @@ internal object NetworkLabs {
     fun render(panel: DemoPanel, id: String) {
         when (id) {
             "JobsNetworkingDemoVC" -> fixture(panel)
-            "JobsWebSocketDemoVC" -> socket(panel)
+            "JobsWebSocketDemoVC" -> LanChatLab(panel)
             "${prefix}concurrentRequests" -> concurrency(panel)
             "${prefix}downloadToLocal" -> client(panel, "GET", download = true)
             "${prefix}uploadFile" -> client(panel, "POST", upload = true)
@@ -138,71 +132,6 @@ internal object NetworkLabs {
         panel.cleanup { trigger.isEnabled = false; worker.shutdownNow() }
     }
     private data class Reply(val code: Int, val body: ByteArray, val header: String)
-
-    private class SocketOutput(private val panel: DemoPanel, private val output: TextView) {
-        @JavascriptInterface fun event(value: String) {
-            panel.activity.runOnUiThread {
-                if (panel.active) output.text = "${output.text.takeLast(3000)}\n${value.take(1024)}"
-            }
-        }
-    }
-
-    private fun socket(panel: DemoPanel) {
-        val endpoint = panel.field("wss://", "wss://ws.postman-echo.com/raw").apply { isSingleLine = true }
-        val message = panel.field("发送内容", "Hello Jobs")
-        val output = panel.ui.text(panel.localize("等待连接"), 14).apply { setTextIsSelectable(true) }
-        val browser = WebView(panel.activity).apply {
-            settings.javaScriptEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
-            }
-            addJavascriptInterface(SocketOutput(panel, output), "JobsSocket")
-        }
-        panel.root.addView(browser, LinearLayout.LayoutParams(1, 1))
-        browser.loadDataWithBaseURL("https://jobs-kotlin-socket.invalid/", """
-            <!doctype html><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src wss:">
-            <script>
-            let active;
-            const log = line => JobsSocket.event(line);
-            function connect(url) {
-                if (active) active.close(1000);
-                try {
-                    const current = new WebSocket(url);
-                    active = current;
-                    current.onopen = () => { if (active === current) log('Connected'); };
-                    current.onclose = e => { if (active === current) log('Disconnected · ' + e.code); };
-                    current.onmessage = e => { if (active === current) log('Received · ' + e.data); };
-                    current.onerror = () => { if (active === current) log('Connection error'); };
-                } catch (e) { log(e.message); }
-            }
-            function send(line) {
-                if (!active || active.readyState !== WebSocket.OPEN) { log('Connect first'); return; }
-                active.send(line);
-                log('Sent · ' + line);
-            }
-            function disconnect() { if (active) active.close(1000); }
-            </script>
-        """.trimIndent(), "text/html", "UTF-8", null)
-        panel.pair("连接" to {
-            val address = Uri.parse(endpoint.text.toString().trim())
-            if (address.scheme != "wss" || address.host.isNullOrBlank() || address.userInfo != null || address.fragment != null) {
-                endpoint.error = panel.localize("请输入有效的 wss:// 地址")
-            } else {
-                output.text = panel.localize("正在连接")
-                browser.evaluateJavascript("connect(" + JSONObject.quote(address.toString()) + ")", null)
-            }
-        }, "发送" to { browser.evaluateJavascript("send(" + JSONObject.quote(message.text.toString().take(4096)) + ")", null) },
-            "断开" to { browser.evaluateJavascript("disconnect()", null) })
-        panel.add(output)
-        panel.cleanup {
-            panel.root.removeView(browser)
-            browser.removeJavascriptInterface("JobsSocket")
-            browser.stopLoading()
-            browser.destroy()
-        }
-    }
 
     private fun request(address: String, method: String, body: ByteArray?, type: String?, limit: Int): Reply {
         require(method in httpVerbs) { "Unsupported HTTP method: $method" }
