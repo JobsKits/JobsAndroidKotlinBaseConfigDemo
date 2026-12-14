@@ -28,10 +28,10 @@ private class HomeLinkageScreen(private val panel: DemoPanel) {
     private val activity = panel.activity
     private val ui = panel.ui
     private val colors = ui.colors
-    private val accent = if (colors.dark) 0xffffc58e.toInt() else 0xff853c00.toInt()
-    private val selection = if (colors.dark) 0xff482d1b.toInt() else 0xfffff1df.toInt()
-    private val cardColor = if (colors.dark) 0xff302639.toInt() else 0xfff4ecfa.toInt()
-    private val supporting = if (colors.dark) 0xffd0c4d8.toInt() else 0xff594b65.toInt()
+    private val accent = colors.homeAccent
+    private val selection = colors.homeSelection
+    private val cardColor = colors.homeCard
+    private val supporting = colors.homeSupporting
     private val tabs = listOf("活动", "任务", "VIP", "利息宝", "返水")
     private val menu = listOf("日常", "新人", "电子", "体育", "棋牌", "真人", "捕鱼", "钱包教程")
     private val modes = listOf("菜单固定", "内容固定", "比例")

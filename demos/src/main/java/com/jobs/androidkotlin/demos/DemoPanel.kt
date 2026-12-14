@@ -1,5 +1,6 @@
 package com.jobs.androidkotlin.demos
 
+import com.jobs.androidkotlin.shell.ShellColorRoles
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -19,9 +20,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 public data class Colors(
-    val background: Int, val surface: Int, val text: Int, val muted: Int,
-    val line: Int, val accent: Int, val onAccent: Int, val danger: Int, val dark: Boolean
-)
+    val background: Int, override val surface: Int, val text: Int, val muted: Int,
+    val line: Int, val accent: Int, val onAccent: Int, val danger: Int, override val dark: Boolean
+) : ShellColorRoles
 
 public class Ui(val activity: Activity, val colors: Colors) {
     fun dp(value: Number): Int = (value.toFloat() * activity.resources.displayMetrics.density + .5f).toInt()
@@ -43,7 +44,7 @@ public class Ui(val activity: Activity, val colors: Colors) {
         setStroke(dp(1), this@Ui.colors.line)
     }
     fun ripple(color: Int, radiusDp: Number = 10): RippleDrawable = RippleDrawable(
-        ColorStateList.valueOf(if (colors.dark) 0x40ffffff else 0x26000000), background(color, radiusDp), null
+        ColorStateList.valueOf(colors.panelRipple), background(color, radiusDp), null
     )
 }
 

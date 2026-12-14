@@ -36,7 +36,7 @@ internal object ContainerLabs {
 
     private class Lesson(private val panel: DemoPanel, summary: String) {
         private val ui = panel.ui
-        private val secondary = if (ui.colors.dark) 0xff1c1c1e.toInt() else 0xfff2f2f7.toInt()
+        private val secondary = ui.colors.containerSecondary
         private val history = ArrayDeque<String>()
         private val log = ui.text("", 13).apply {
             typeface = Typeface.MONOSPACE
@@ -45,7 +45,7 @@ internal object ContainerLabs {
         }
 
         init {
-            panel.view.setBackgroundColor(if (ui.colors.dark) 0xff101012.toInt() else ui.colors.surface)
+            panel.view.setBackgroundColor(ui.colors.plainBackground)
             panel.add(ui.text(panel.localize(summary), 15))
         }
 

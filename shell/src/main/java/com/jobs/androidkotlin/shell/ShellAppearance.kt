@@ -5,19 +5,6 @@ import android.content.res.Configuration
 import org.json.JSONObject
 import java.util.Locale
 
-public data class ShellColors(
-    val background: Int, val surface: Int, val text: Int, val muted: Int, val line: Int,
-    val accent: Int, val onAccent: Int, val danger: Int, val dark: Boolean
-) {
-    companion object {
-        private fun rgb(value: Long) = (0xff000000 or value).toInt()
-        val day = ShellColors(rgb(0xf3f4f9), rgb(0xffffff), rgb(0x191a21), rgb(0x565d6c),
-            rgb(0xd9dde7), rgb(0x1561c7), rgb(0xffffff), rgb(0xac2030), false)
-        val night = ShellColors(rgb(0x11141c), rgb(0x1e2430), rgb(0xf2f4fa), rgb(0xb9c3d3),
-            rgb(0x3d4656), rgb(0x8fb9ff), rgb(0x141c2d), rgb(0xff8e99), true)
-    }
-}
-
 public enum class ShellTheme(val label: String, val icon: String) {
     SYSTEM("跟随系统", "◐"), LIGHT("白天", "☀"), DARK("黑夜", "☾")
 }

@@ -217,7 +217,7 @@ public class DemoShell(
         val frame = FrameLayout(activity).apply {
             val rootPage = stack.lastOrNull()
             val fill = if (!showingSplash && (rootPage == null || rootPage == searchRoute)) {
-                if (colors.dark) 0xff101012.toInt() else colors.surface
+                colors.plainBackground
             } else colors.background
             setBackgroundColor(fill)
         }
@@ -345,7 +345,7 @@ public class DemoShell(
 
     private fun navigationButton(icon: Int, description: String, color: Int, action: (View) -> Unit) =
         ImageButton(activity).apply {
-            val shade = if (colors.dark) 0x448cbdff else 0x22005fc7
+            val shade = colors.pressed
             background = RippleDrawable(ColorStateList.valueOf(shade),
                 surface(Color.TRANSPARENT, 22, colors.line), surface(Color.WHITE, 22))
             scaleType = ImageView.ScaleType.CENTER
@@ -377,7 +377,9 @@ public class DemoShell(
         if (home && appearance.showClock) {
             val directory = FrameLayout(activity)
             directory.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-            CatalogFloatingClock(directory, clockPosition, tr("当前时间"), appearance.locale, ::openClock)
+            CatalogFloatingClock(directory, clockPosition, tr("当前时间"), appearance.locale, ::openClock) {
+                appearance.showClock = false
+            }
             column.addView(directory, LinearLayout.LayoutParams(-1, 0, 1f))
         } else column.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         if (home) homeScroller = scroll
@@ -618,7 +620,7 @@ public class DemoShell(
         }
     }
 
-    private val groupBackground get() = if (colors.dark) 0xff222225.toInt() else 0xfff0f0f6.toInt()
+    private val groupBackground get() = colors.groupBackground
 
     private fun highlight(label: String, keyword: String): CharSequence {
         val styled = android.text.SpannableString(label)
@@ -626,8 +628,8 @@ public class DemoShell(
             var start = label.indexOf(token, ignoreCase = true)
             while (start >= 0) {
                 val end = start + token.length
-                styled.setSpan(android.text.style.BackgroundColorSpan(if (colors.dark) 0xff55555c.toInt() else 0xffffde69.toInt()), start, end, 0)
-                styled.setSpan(android.text.style.ForegroundColorSpan(if (colors.dark) -1 else 0xff211900.toInt()), start, end, 0)
+                styled.setSpan(android.text.style.BackgroundColorSpan(colors.matchBackground), start, end, 0)
+                styled.setSpan(android.text.style.ForegroundColorSpan(colors.matchText), start, end, 0)
                 start = label.indexOf(token, end, ignoreCase = true)
             }
         }
@@ -643,7 +645,7 @@ public class DemoShell(
         minimumHeight = dp(56)
         setPadding(dp(if (inGroup) 16 else 12), dp(8), dp(if (inGroup) 16 else 12), dp(8))
         val fill = if (inGroup) groupBackground else colors.surface
-        val pressed = if (colors.dark) 0x448cbdff else 0x22005fc7
+        val pressed = colors.pressed
         background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(pressed), surface(fill, 0), null)
         isFocusable = true
         setOnClickListener { open(entry.id) }
@@ -783,7 +785,7 @@ public class DemoShell(
         card.addView(horizontal().apply {
             setPadding(dp(16), dp(9), dp(16), dp(9))
             minimumHeight = dp(52)
-            val shade = if (colors.dark) 0x448cbdff else 0x22005fc7
+            val shade = colors.pressed
             background = RippleDrawable(ColorStateList.valueOf(shade), surface(colors.surface, 0), null)
             addView(text(title, 15f), LinearLayout.LayoutParams(0, -2, 1f))
             if (value.isNotEmpty()) {
@@ -884,7 +886,7 @@ public class DemoShell(
 
     private fun drawerRow(menu: LinearLayout, title: String, icon: Int, action: () -> Unit) {
         menu.addView(horizontal().apply {
-            val shade = if (colors.dark) 0x448cbdff else 0x22005fc7
+            val shade = colors.pressed
             background = RippleDrawable(ColorStateList.valueOf(shade), surface(colors.surface, 0), null)
             setPadding(dp(16), dp(5), dp(12), dp(5))
             minimumHeight = dp(64)
