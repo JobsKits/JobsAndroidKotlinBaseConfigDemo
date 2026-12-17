@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = 'JobsAndroidKotlinBaseConfigDemo'
 include ':app', ':shell', ':demos', ':jobsui', ':jobsphotosource', ':jobsmessages', ':jobsmediagrid'
+
+include ':jobsmobiledb'
