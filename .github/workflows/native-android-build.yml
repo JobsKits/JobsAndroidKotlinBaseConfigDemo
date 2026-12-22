@@ -57,8 +57,23 @@ jobs:
 
       - name: Verify startup inputs, build and lint
         run: |
-          ./gradlew :app:verifyDemoInputs :app:assembleDebug :app:lintDebug \
-            --no-daemon --console=plain --max-workers=3 2>&1 | tee "$RUNNER_TEMP/android-demo-logs/build.log"
+          # Maven Central 临时限流时保留每次日志，编译及静态检查出错直接失败。
+          logs="$RUNNER_TEMP/android-demo-logs"
+          for attempt in 1 2 3; do
+            log="$logs/build-$attempt.log"
+            if ./gradlew :app:verifyDemoInputs :app:assembleDebug :app:lintDebug \
+                --no-daemon --console=plain --max-workers=3 2>&1 | tee "$log"; then
+              cp "$log" "$logs/build.log"
+              break
+            else
+              status=$?
+            fi
+            cp "$log" "$logs/build.log"
+            if (( attempt == 3 )) || ! grep -E -A1 "Could not (GET|HEAD) 'https://repo[.]maven[.]apache[.]org/" "$log" | grep -F 'Received status code 429' > /dev/null; then
+              exit "$status"
+            fi
+            sleep "$((attempt * 30))"
+          done
 
       - name: Verify Android manifest and APK archive
         env:

@@ -4,7 +4,34 @@
     ".jobs-markdown-toc/README.md",
     "README.md",
     "Scripts/ScriptsByAI.command/README.md",
-    "项目相关报告/Android App 骨架资产盘点.md",
-    "项目相关报告/Android 路由对照表.md"
+    ".项目相关报告/Android App 骨架资产盘点.md",
+    ".项目相关报告/Android 路由对照表.md"
+  ],
+  "countOnly": [
+    "Scripts/README.md",
+    "Scripts/【MacOS】🧪设备巡检.command/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/database/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/device-integrations/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/external-packages/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/feature-pages/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/iconfont/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/jx-segmented-view/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/labels/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/live-media/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/media-and-navigation/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/micro-apps/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/navigation/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/networking/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/other/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/shared/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/system-hardware/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/system-ui/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/text/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/timers/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/utilities/README.md",
+    "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/visual-effects/README.md",
+    "jobsmediagrid/README.md",
+    "jobsmobiledb/README.md"
   ]
 }
