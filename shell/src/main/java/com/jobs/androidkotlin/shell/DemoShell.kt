@@ -1,7 +1,6 @@
 package com.jobs.androidkotlin.shell
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Typeface
 import android.content.res.ColorStateList
@@ -47,8 +46,10 @@ public class DemoShell(
     private val splash: Int,
     private val renderDemo: (CatalogNode, ShellColors, (String) -> String) -> View,
     private val leaveDemo: () -> Unit,
-    private val handleDemoBack: () -> Boolean = { false }
+    private val handleDemoBack: () -> Boolean = { false },
+    private val applyTheme: (Boolean) -> Unit = {}
 ) {
+    private val dialogs = PageDialogs()
     private val catalog = Catalog(activity)
     private val appearance = ShellAppearance(activity)
     private val state = activity.getSharedPreferences("jobs.kotlin.catalog", Context.MODE_PRIVATE)
@@ -103,10 +104,16 @@ public class DemoShell(
     }
     fun changedConfiguration() {
         if (appliedColors != colors || appliedLocale != appearance.languageKey) {
+            val wasOpen = drawer != null
+            val state = stage?.let { ThemeViewState.capture(it) }
+            stashHomeScroll()
             if (showingSplash) showSplash(resume = true) else display()
+            stage?.let { state?.restore(it) }
+            if (wasOpen) showDrawer()
         }
     }
     fun close() {
+        dialogs.dismiss()
         popup?.dismiss()
         handler.removeCallbacksAndMessages(null)
         leaveDemo()
@@ -167,7 +174,9 @@ public class DemoShell(
         stack += clockRoute
         display()
     }
-    private fun tr(value: String) = appearance.text(value)
+    val locale get() = appearance.locale
+    fun localize(value: String) = appearance.text(value)
+    private fun tr(value: String) = localize(value)
     private fun dp(value: Int) = (value * activity.resources.displayMetrics.density + .5f).toInt()
     private fun vertical() = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private fun horizontal() = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -208,6 +217,9 @@ public class DemoShell(
     }
 
     private fun assemble(): LinearLayout {
+        dialogs.dismiss()
+        if (stage == null || appliedColors.dark != colors.dark) applyTheme(colors.dark)
+        activity.window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colors.background))
         popup?.dismiss()
         drawer = null
         settingsScroll = null
@@ -275,8 +287,10 @@ public class DemoShell(
         val content = scrollContent(column)
         val zones = listOf(ZoneId.systemDefault(), ZoneId.of("Asia/Shanghai"), ZoneId.of("Asia/Tokyo"),
             ZoneId.of("Europe/Paris"), ZoneId.of("America/New_York")).distinct()
+        val names = android.icu.text.TimeZoneNames.getInstance(appearance.locale)
+        val cities = zones.associateWith { zone -> names.getExemplarLocationName(zone.id) ?: zone.id }
         val labels = zones.associateWith { zone ->
-            text(zone.id, 16f).apply {
+            text(cities.getValue(zone), 16f).apply {
                 setPadding(dp(16), dp(12), dp(16), dp(12))
                 background = surface(colors.surface)
                 content.addView(this, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
@@ -285,7 +299,7 @@ public class DemoShell(
         val format = DateTimeFormatter.ofPattern("HH:mm:ss", appearance.locale)
         val tick = object : Runnable {
             override fun run() {
-                labels.forEach { (zone, label) -> label.text = "${zone.id}\n${LocalDateTime.now(zone).format(format)}" }
+                labels.forEach { (zone, label) -> label.text = "${cities.getValue(zone)}\n${LocalDateTime.now(zone).format(format)}" }
                 handler.postDelayed(this, 1000)
             }
         }
@@ -377,7 +391,7 @@ public class DemoShell(
         if (home && appearance.showClock) {
             val directory = FrameLayout(activity)
             directory.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-            CatalogFloatingClock(directory, clockPosition, tr("当前时间"), appearance.locale, ::openClock) {
+            CatalogFloatingClock(directory, clockPosition, tr("当前时间"), appearance.locale, colors, ::openClock) {
                 appearance.showClock = false
             }
             column.addView(directory, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -596,7 +610,8 @@ public class DemoShell(
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
         copy.addView(headline, LinearLayout.LayoutParams(-1, -2))
         val state = tr(if (pinnedCard) "已置顶" else if (open) "已展开" else "点击展开")
-        copy.addView(text("${entries.size} Demo · $state", 13f, colors.muted).apply { setPadding(dp(30), dp(4), 0, 0) })
+        val count = tr("示例数：%d").replace("%d", entries.size.toString())
+        copy.addView(text("$count · $state", 13f, colors.muted).apply { setPadding(dp(30), dp(4), 0, 0) })
         header.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(text(if (open) "⌄" else "›", 22f, colors.muted).apply { setPadding(dp(12), 0, 0, 0) })
         addView(header)
@@ -663,7 +678,7 @@ public class DemoShell(
         addView(text("›", 22f, colors.muted))
         if (inGroup) setOnLongClickListener {
             val isPinned = entry.id in pinnedEntries
-            AlertDialog.Builder(activity, if (colors.dark) android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert)
+            dialogs.builder(activity, colors.dark)
                 .setItems(arrayOf(tr(if (isPinned) "取消置顶" else "置顶"))) { _, _ ->
                     stashHomeScroll()
                     if (pinnedEntries.remove(entry.id)) {
@@ -682,7 +697,7 @@ public class DemoShell(
 
     private fun groupOptions(group: CatalogNode) {
         val isPinned = group.id in pinned
-        AlertDialog.Builder(activity, if (colors.dark) android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert).setTitle(tr(group.title)).setItems(arrayOf(tr(if (isPinned) "取消置顶" else "置顶"), tr("上移"))) { _, option ->
+        dialogs.builder(activity, colors.dark).setTitle(tr(group.title)).setItems(arrayOf(tr(if (isPinned) "取消置顶" else "置顶"), tr("上移"))) { _, option ->
             if (option == 0) {
                 if (isPinned) pinned.remove(group.id) else pinned.add(0, group.id)
                 saveList("pinned", pinned)
@@ -766,8 +781,7 @@ public class DemoShell(
 
     private fun confirmClearSearch(onCleared: () -> Unit) {
         if (history.isEmpty()) return
-        AlertDialog.Builder(activity, if (colors.dark) android.R.style.Theme_Material_Dialog_Alert
-            else android.R.style.Theme_Material_Light_Dialog_Alert)
+        dialogs.builder(activity, colors.dark)
             .setTitle(tr("确认清空搜索历史？"))
             .setNegativeButton(tr("清空")) { _, _ ->
                 history.clear()
@@ -842,16 +856,22 @@ public class DemoShell(
     private fun showDrawer() {
         if (drawer != null) return
         val host = stage ?: return
-        val overlay = FrameLayout(activity).apply {
-            setBackgroundColor(0x55000000)
-            contentDescription = tr("关闭侧滑菜单")
-            setOnClickListener { closeDrawer() }
-        }
         val homeColumn = host.getChildAt(0)
         val menu = vertical().apply {
             setBackgroundColor(colors.surface)
-            setPadding(0, homeColumn.paddingTop, 0, homeColumn.paddingBottom)
             isClickable = true
+        }
+        // The replacement root receives its size and insets after a theme rebuild.
+        val overlay = object : FrameLayout(activity) {
+            override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+                menu.layoutParams.width = View.MeasureSpec.getSize(widthSpec) / 2
+                menu.setPadding(0, homeColumn.paddingTop, 0, homeColumn.paddingBottom)
+                super.onMeasure(widthSpec, heightSpec)
+            }
+        }.apply {
+            setBackgroundColor(0x55000000)
+            contentDescription = tr("关闭侧滑菜单")
+            setOnClickListener { closeDrawer() }
         }
         val header = vertical().apply {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -877,11 +897,13 @@ public class DemoShell(
         drawerRow(menu, tr("最近浏览"), R.drawable.jobs_nav_recent, ::openRecent)
         drawerRow(menu, tr("设置"), R.drawable.jobs_nav_setting, ::openSettings)
         val width = host.width / 2
-        overlay.addView(menu, FrameLayout.LayoutParams(width, -1, Gravity.START))
+        overlay.addView(menu, FrameLayout.LayoutParams(0, -1, Gravity.START))
         host.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         drawer = overlay
-        menu.translationX = -width.toFloat()
-        menu.animate().translationX(0f).setDuration(210).start()
+        if (width > 0) {
+            menu.translationX = -width.toFloat()
+            menu.animate().translationX(0f).setDuration(210).start()
+        }
     }
 
     private fun drawerRow(menu: LinearLayout, title: String, icon: Int, action: () -> Unit) {

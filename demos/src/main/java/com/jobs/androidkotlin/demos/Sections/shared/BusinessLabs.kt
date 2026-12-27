@@ -1,7 +1,7 @@
 package com.jobs.androidkotlin.demos
 
+import com.jobs.clipboard.JobsClipboard
 import android.app.Activity
-import android.app.DatePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -68,7 +68,7 @@ internal object BusinessLabs {
     }
     private fun draft(panel: DemoPanel) {
         val storage = prefs(panel, "draft")
-        val input = panel.field("说点什么吧", storage.getString("text", "").orEmpty()).apply {
+        val input = panel.field("分享此刻的想法", storage.getString("text", "").orEmpty()).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             gravity = Gravity.TOP or Gravity.START
             minLines = 5
@@ -104,7 +104,7 @@ internal object BusinessLabs {
         fun save() {
             storage.edit().putString("text", input.text.toString()).putString("image", imageUri?.toString()).putString("video", videoUri?.toString()).apply()
             refresh()
-            feedback.text = panel.localize("草稿已保存")
+            feedback.text = panel.localize("已保存草稿")
         }
         fun discard(message: String) {
             storage.edit().clear().apply()
@@ -118,11 +118,11 @@ internal object BusinessLabs {
             "选择视频" to { chooseMedia(panel, "video/*") { videoUri = it; save() } })
         panel.pair("保存草稿" to { save() }, "清空" to {
             panel.dialog().setTitle(panel.localize("清空草稿"))
-                .setNegativeButton(panel.localize("取消"), null).setPositiveButton(panel.localize("确定")) { _, _ -> discard("草稿已清空") }.show()
+                .setNegativeButton(panel.localize("取消"), null).setPositiveButton(panel.localize("确定")) { _, _ -> discard("已清空草稿") }.show()
         })
         panel.action("发布") {
-            if (input.text.isBlank() && imageUri == null && videoUri == null) feedback.text = panel.localize("请输入正文或选择媒体")
-            else discard("已在本地完成发布演示")
+            if (input.text.isBlank() && imageUri == null && videoUri == null) feedback.text = panel.localize("请输入内容或选择媒体")
+            else discard("已完成本地发布演示")
         }
         refresh()
     }
@@ -151,18 +151,22 @@ internal object BusinessLabs {
                 gender.text = "${panel.localize("性别")} · ${panel.localize(options[index])}"
             }.show()
         }
-        val birthday = panel.text("${panel.localize("生日")} · ${storage.getString("birthday", "—")}")
-        panel.action("选择生日") {
-            val date = Calendar.getInstance()
-            val stored = storage.getString("birthday", null)?.split('-')?.mapNotNull(String::toIntOrNull)
-            if (stored?.size == 3) date.set(stored[0], stored[1] - 1, stored[2])
-            val chooser = DatePickerDialog(panel.activity, { _, year, month, day ->
-                val formatted = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day)
-                storage.edit().putString("birthday", formatted).apply()
-                birthday.text = "${panel.localize("生日")} · $formatted"
-            }, date.get(Calendar.YEAR), date.get(Calendar.MONTH), date.get(Calendar.DAY_OF_MONTH))
-            chooser.datePicker.maxDate = System.currentTimeMillis()
-            chooser.show()
+        val dateFormat = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+            .withLocale(panel.locale)
+        fun birthdayLabel(value: String?): String {
+            val date = value?.let { runCatching { java.time.LocalDate.parse(it).format(dateFormat) }.getOrNull() }
+            return "${panel.localize("生日")} · ${date ?: "—"}"
+        }
+        val birthday = panel.text(birthdayLabel(storage.getString("birthday", null)))
+        PlatformLabs.datePicker(panel, "选择生日", limitToToday = true, initial = {
+            Calendar.getInstance().apply {
+                val stored = storage.getString("birthday", null)?.split('-')?.mapNotNull(String::toIntOrNull)
+                if (stored?.size == 3) set(stored[0], stored[1] - 1, stored[2])
+            }
+        }) { year, month, day ->
+            val formatted = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day)
+            storage.edit().putString("birthday", formatted).apply()
+            birthday.text = birthdayLabel(formatted)
         }
         val status = panel.caption("")
         panel.action("保存") {
@@ -197,19 +201,19 @@ internal object BusinessLabs {
                 if (!enabled) remembered.remove(username)
             }
             override fun submit(request: JobsAuthCard.Submission, feedback: JobsAuthCard.Feedback) {
-                val name = request.username()
+                val name = request.username
                 val old = accounts[name]
                 when {
-                    request.mode() == JobsAuthCard.Mode.REGISTER && old != null ->
+                    request.mode == JobsAuthCard.Mode.REGISTER && old != null ->
                         feedback.reject(JobsAuthCard.Field.USERNAME, panel.localize("用户名已经被注册"))
-                    request.mode() != JobsAuthCard.Mode.REGISTER && old == null ->
+                    request.mode != JobsAuthCard.Mode.REGISTER && old == null ->
                         feedback.reject(JobsAuthCard.Field.USERNAME, panel.localize("用户名不存在"))
-                    request.mode() == JobsAuthCard.Mode.LOGIN && request.password() != old ->
+                    request.mode == JobsAuthCard.Mode.LOGIN && request.password != old ->
                         feedback.reject(JobsAuthCard.Field.PASSWORD, panel.localize("密码错误"))
-                    request.mode() == JobsAuthCard.Mode.LOGIN -> {
+                    request.mode == JobsAuthCard.Mode.LOGIN -> {
                         history.add(name)
                         storage.edit().putStringSet("history", history.toSet()).putString("user", name).apply()
-                        if (request.rememberPassword()) remembered[name] = request.password()
+                        if (request.rememberPassword) remembered[name] = request.password
                         feedback.accept()
                         card.clearPasswords()
                         card.visibility = View.GONE
@@ -218,7 +222,7 @@ internal object BusinessLabs {
                         signOut.visibility = View.VISIBLE
                     }
                     else -> {
-                        accounts[name] = request.password()
+                        accounts[name] = request.password
                         remembered.remove(name)
                         feedback.accept()
                         card.setMode(JobsAuthCard.Mode.LOGIN)
@@ -311,7 +315,9 @@ internal object BusinessLabs {
     }
 
     private fun advancedMessages(panel: DemoPanel): JobsMessagesDialog {
-        fun quickAction(title: String) = JobsMessageAction(panel.localize(title)).byBackground(0xff255e96.toInt())
+        fun quickAction(title: String) = JobsMessageAction(panel.localize(title))
+            .byBackground(panel.ui.colors.accent)
+            .byTint(panel.ui.colors.onAccent)
             .onTap { message ->
                 when (title) {
                     "详情" -> panel.dialog().setTitle(message.title()).setMessage(message.summary())
@@ -322,8 +328,7 @@ internal object BusinessLabs {
                     "收藏" -> if (!message.summary().contains("★ ")) {
                         message.bySummary("★ " + message.summary())
                     }
-                    "复制标题" -> panel.activity.getSystemService(android.content.ClipboardManager::class.java)
-                        ?.setPrimaryClip(android.content.ClipData.newPlainText(message.title(), message.title()))
+                    "复制标题" -> JobsClipboard.copy(panel.activity, message.title(), message.title())
                     else -> android.widget.Toast.makeText(panel.activity, message.summary(),
                         android.widget.Toast.LENGTH_SHORT).show()
                 }
@@ -411,7 +416,10 @@ internal object BusinessLabs {
                 val card = panel.ui.vertical().apply { background = panel.ui.border(panel.ui.colors.surface); setPadding(panel.ui.dp(9), panel.ui.dp(8), panel.ui.dp(9), panel.ui.dp(8)) }
                 card.addView(panel.ui.text(thread.content))
                 val actions = panel.ui.horizontal()
-                actions.addView(panel.button(if (thread.liked) "♥" else "♡") { thread.liked = !thread.liked; draw() })
+                actions.addView(panel.button(if (thread.liked) "♥" else "♡") {
+                    thread.liked = !thread.liked
+                    draw()
+                }.apply { contentDescription = panel.localize(if (thread.liked) "取消点赞" else "点赞") })
                 actions.addView(panel.button("${panel.localize("回复")} ${thread.replies.size}") {
                     replyTo = thread
                     thread.expanded = true

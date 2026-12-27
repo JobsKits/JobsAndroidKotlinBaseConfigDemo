@@ -1,0 +1,12 @@
+{
+  "module": "JobsKotlinAuth",
+  "aar": "JobsKotlinAuth-debug.aar",
+  "date": "2026-12-26",
+  "sha": "c3b78cea84a709d34af8627d87f1aeeda04c1b1cd9db22679cd186e112faf528",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "invalidLoginRemainsLocalAndValidLoginForwardsRememberFlag",
+    "registrationValidatesNormalizedPasswordsAndClearsOnModeChange"
+  ]
+}

@@ -1,7 +1,6 @@
 package com.jobs.androidkotlin.demos
 
-import android.content.ClipData
-import android.content.ClipboardManager
+import com.jobs.clipboard.JobsClipboard
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -60,13 +59,13 @@ internal object ControlLabs {
         val state = panel.caption("事件")
         var active = false
         var count = 0
-        val sample = panel.action("点击按钮") { state.text = "${panel.localize("短按")} · ${++count}" }
+        val sample = panel.action("点击示例按钮") { state.text = "${panel.localize("短按")} · ${++count}" }
         sample.setOnLongClickListener { state.text = panel.localize("长按"); true }
         sample.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_DOWN) state.text = panel.localize("按下")
             false
         }
-        panel.pair("切换选中" to {
+        panel.pair("切换选中状态" to {
             active = !active
             sample.background = panel.ui.ripple(if (active) panel.ui.colors.danger else panel.ui.colors.accent)
             state.text = panel.localize(if (active) "已选中" else "未选中")
@@ -83,10 +82,10 @@ internal object ControlLabs {
             if (multiline) { minLines = 4; gravity = Gravity.START or Gravity.TOP }
             filters = arrayOf(InputFilter.LengthFilter(if (multiline) 200 else 50))
         }
-        val status = panel.caption("字符数 0")
+        val status = panel.caption("${panel.localize("字符数")} 0")
         listen(normal) { status.text = "${panel.localize("字符数")} ${it.length}" }
         if (!multiline) {
-            panel.field("邮箱").inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            panel.field("电子邮件").inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             panel.field("数字").inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
         panel.pair("清空输入" to { normal.setText("") }, "收起键盘" to {
@@ -135,7 +134,7 @@ internal object ControlLabs {
         val corner = id == "UITableViewCellCornerDemoVC"
         val group = panel.ui.vertical()
         val choice = panel.caption("暂无数据")
-        panel.pair("加载数据" to {
+        panel.pair("加载示例数据" to {
             group.removeAllViews()
             choice.text = panel.localize("9 条记录")
             val labels = (1..9).map { "${panel.localize("示例")} $it" }
@@ -150,14 +149,17 @@ internal object ControlLabs {
         panel.add(group)
     }
     private fun search(panel: DemoPanel) {
-        val input = panel.field("搜索功能")
+        val input = panel.field("输入关键词搜索")
         val output = panel.ui.vertical()
-        val examples = listOf("Android", "SQLite", "Kotlin", "Jobs", "Timer", "Swift", "控件", "本地化")
+        val examples = listOf("Android", "SQLite", "Kotlin", "Jobs", "定时器", "Swift", "控件", "本地化")
         fun filter(value: String) {
             output.removeAllViews()
-            val matches = examples.filter { it.contains(value.trim(), true) }
+            val keyword = value.trim()
+            val matches = examples.filter {
+                it.contains(keyword, true) || panel.localize(it).contains(keyword, true)
+            }
             if (matches.isEmpty()) output.addView(panel.ui.text(panel.localize("暂无数据")))
-            matches.forEach { output.addView(panel.button(it) { input.setText(it) }, panel.layoutParams()) }
+            matches.forEach { output.addView(panel.button(it) { input.setText(panel.localize(it)) }, panel.layoutParams()) }
         }
         listen(input, ::filter)
         panel.action("清空输入") { input.setText("") }
@@ -171,17 +173,17 @@ internal object ControlLabs {
         }
         val result = panel.caption("事件")
         sample.setOnClickListener { result.text = panel.localize("短按") }
-        sample.setOnLongClickListener { view ->
-            val menu = PopupMenu(panel.activity, view)
-            listOf("复制", "删除").forEachIndexed { index, title -> menu.menu.add(0, index, index, panel.localize(title)) }
-            menu.setOnMenuItemClickListener { item ->
-                if (item.itemId == 0) {
-                    val manager = panel.activity.getSystemService(ClipboardManager::class.java)
-                    manager?.setPrimaryClip(ClipData.newPlainText("Jobs", sample.text))
-                    result.text = panel.localize("复制成功")
-                } else sample.text = panel.localize("已删除")
-                true
-            }
+        val menu = PopupMenu(panel.activity, sample)
+        panel.cleanup(menu::dismiss)
+        listOf("复制", "删除").forEachIndexed { index, title -> menu.menu.add(0, index, index, panel.localize(title)) }
+        menu.setOnMenuItemClickListener { item ->
+            if (item.itemId == 0) {
+                val copied = JobsClipboard.copy(panel.activity, "Jobs", sample.text)
+                result.text = panel.localize(if (copied) "复制成功" else "复制失败")
+            } else sample.text = panel.localize("已删除")
+            true
+        }
+        sample.setOnLongClickListener {
             menu.show()
             true
         }
@@ -220,30 +222,28 @@ internal object ControlLabs {
         panel.add(graphic)
         val state = panel.caption("")
         fun regenerate() { word = (1..4).map { choices.random() }.joinToString(""); graphic.invalidate() }
-        panel.pair("换一张" to { regenerate(); input.setText(""); state.text = "" }, "验证" to {
-            state.text = panel.localize(if (input.text.toString().trim().equals(word, true)) "验证通过" else "验证码错误")
+        panel.pair("更换验证码" to { regenerate(); input.setText(""); state.text = "" }, "校验" to {
+            state.text = panel.localize(if (input.text.toString().trim().equals(word, true)) "校验通过" else "验证码不匹配")
         })
         regenerate()
     }
     private fun dialogs(panel: DemoPanel, id: String) {
         val value = panel.field("提示内容", "Jobs Android Demo")
         val response = panel.caption("")
-        panel.action(if (id == "ToastDemoVC") "显示 Toast" else "显示弹窗") {
+        panel.action(if (id == "ToastDemoVC") "显示 Toast" else "打开确认弹窗") {
             if (id == "ToastDemoVC") Toast.makeText(panel.activity, value.text, Toast.LENGTH_SHORT).show()
             else panel.dialog().setMessage(value.text).setNegativeButton(panel.localize("取消")) { _, _ -> response.text = panel.localize("已取消") }
                 .setPositiveButton(panel.localize("确定")) { _, _ -> response.text = panel.localize("已确认") }.show()
         }
     }
     private fun clipboard(panel: DemoPanel) {
-        val manager = panel.activity.getSystemService(ClipboardManager::class.java)
         val input = panel.field("文本", "Jobs Android Demo")
         val result = panel.caption("")
         panel.pair("复制" to {
-            manager?.setPrimaryClip(ClipData.newPlainText("Jobs", input.text))
-            result.text = panel.localize("复制成功")
+            val copied = JobsClipboard.copy(panel.activity, "Jobs", input.text)
+            result.text = panel.localize(if (copied) "复制成功" else "复制失败")
         }, "粘贴" to {
-            val clip = manager?.primaryClip
-            result.text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(panel.activity) else panel.localize("暂无数据")
+            result.text = JobsClipboard.read(panel.activity) ?: panel.localize("暂无数据")
         })
     }
     private fun labels(panel: DemoPanel, id: String) {
@@ -253,7 +253,7 @@ internal object ControlLabs {
             }
             return
         }
-        val source = "Jobs · 原生文字控件 · " + "Android TextView · ".repeat(8)
+        val source = "Jobs · ${panel.localize("原生文字控件")} · " + "Android TextView · ".repeat(8)
         val sample = panel.text(source).apply { setSingleLine(true); isSelected = true }
         panel.pair("滚动" to { sample.maxLines = 1; sample.ellipsize = TextUtils.TruncateAt.MARQUEE; sample.isSelected = true },
             "截断" to { sample.maxLines = 1; sample.ellipsize = TextUtils.TruncateAt.END },
@@ -263,7 +263,7 @@ internal object ControlLabs {
     private fun navigation(panel: DemoPanel, id: String) {
         if (id == "SafetyPresentDemoVC" || id == "JobsSideDrawerDemoVC") {
             var showing = false
-            panel.action(if (id == "JobsSideDrawerDemoVC") "打开菜单" else "显示弹窗") {
+            panel.action(if (id == "JobsSideDrawerDemoVC") "打开菜单" else "打开确认弹窗") {
                 if (!showing) {
                     showing = true
                     val dialog = panel.dialog().setTitle(panel.localize("选择功能"))
@@ -278,15 +278,25 @@ internal object ControlLabs {
     }
     private fun screenshotGuard(panel: DemoPanel) {
         val window = panel.activity.window
-        val content = panel.text("1234 · 5678 · 9012").apply { textSize = 30f }
-        val status = panel.caption("关闭")
-        var enabled = false
-        panel.action("切换保护") {
-            enabled = !enabled
-            if (enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val flag = WindowManager.LayoutParams.FLAG_SECURE
+        var enabled = window.attributes.flags and flag != 0
+        if (panel.themeState.initialSecure == null) panel.themeState.initialSecure = enabled
+        val content = panel.text("").apply { textSize = 30f }
+        val status = panel.caption("")
+        fun refresh() {
             content.text = if (enabled) "•••• · •••• · 9012" else "1234 · 5678 · 9012"
-            status.text = panel.localize(if (enabled) "保护已开启" else "关闭")
+            status.text = panel.localize(if (enabled) "已启用截图保护" else "截图保护关闭")
         }
-        panel.cleanup { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        refresh()
+        panel.action("切换截图保护") {
+            enabled = !enabled
+            if (enabled) window.addFlags(flag) else window.clearFlags(flag)
+            refresh()
+        }
+        panel.cleanup {
+            if (!panel.rebuilding) {
+                if (panel.themeState.initialSecure == true) window.addFlags(flag) else window.clearFlags(flag)
+            }
+        }
     }
 }

@@ -1,0 +1,14 @@
+{
+  "module": "JobsKotlinBarcode",
+  "aar": "JobsKotlinBarcode-debug.aar",
+  "date": "2026-12-26",
+  "sha": "b60f61502f02be95c8a2d0b340875ea4d72f34ad52e601cf9e70c8337e9cfb49",
+  "task": "testDebugUnitTest",
+  "environment": "JBR 25 · JUnit 4",
+  "cases": [
+    "code128RoundTrips",
+    "markedQrToleratesCoveredCenter",
+    "qrRoundTripsUtf8",
+    "rejectsInvalidValues"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "module": "JobsKotlinRefresh",
+  "aar": "JobsKotlinRefresh-debug.aar",
+  "date": "2026-12-26",
+  "sha": "250baca67fb3e9b69b7f094ab8e3bc9431225c675bf6691fa488c46da5a54ce6",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "handlesBothEdgesAndDiscardsShortCancelledAndOffAxisGestures",
+    "suppressesDuplicateLoadingAndSwitchesIndicatorsInPlace"
+  ]
+}

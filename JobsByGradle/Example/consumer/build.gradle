@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace = 'com.jobs.example'
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    defaultConfig {
+        applicationId = 'com.jobs.example.kotlin'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1.0'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation project(':JobsKotlinUI')
+    implementation project(':JobsKotlinAuth')
+    implementation project(':JobsKotlinAvatar')
+    implementation project(':JobsKotlinRefresh')
+    implementation project(':JobsKotlinPhotoSource')
+    implementation project(':JobsKotlinMessages')
+    implementation project(':JobsKotlinMediaGrid')
+    implementation project(':JobsKotlinMobileDB')
+    implementation project(':JobsKotlinBarcode')
+    implementation project(':JobsKotlinTimer')
+    implementation project(':JobsKotlinNetworking')
+    implementation project(':JobsKotlinClipboard')
+    implementation project(':JobsKotlinPDF')
+}

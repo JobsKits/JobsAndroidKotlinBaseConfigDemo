@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    "Example/consumer",
+    "JobsKotlinAuth",
+    "JobsKotlinAvatar",
+    "JobsKotlinBarcode",
+    "JobsKotlinClipboard",
+    "JobsKotlinMediaGrid",
+    "JobsKotlinMessages",
+    "JobsKotlinMobileDB",
+    "JobsKotlinNetworking",
+    "JobsKotlinPDF",
+    "JobsKotlinPhotoSource",
+    "JobsKotlinRefresh",
+    "JobsKotlinTimer",
+    "JobsKotlinUI",
+    "androidx.media3:media3-exoplayer",
+    "androidx.media3:media3-ui",
+    "androidx.test.ext:junit",
+    "androidx.test:runner",
+    "app",
+    "com.google.zxing:core",
+    "com.squareup.okhttp3:okhttp",
+    "demos",
+    "junit:junit",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+    "shell"
+  ],
+  "internal": [
+    "JobsKotlinAuth",
+    "JobsKotlinAvatar",
+    "JobsKotlinBarcode",
+    "JobsKotlinClipboard",
+    "JobsKotlinMediaGrid",
+    "JobsKotlinMessages",
+    "JobsKotlinMobileDB",
+    "JobsKotlinNetworking",
+    "JobsKotlinPDF",
+    "JobsKotlinPhotoSource",
+    "JobsKotlinRefresh",
+    "JobsKotlinTimer",
+    "JobsKotlinUI"
+  ],
+  "edges": [
+    [
+      "Example/consumer",
+      "JobsKotlinAuth"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinAvatar"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinBarcode"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinClipboard"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinMediaGrid"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinMessages"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinMobileDB"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinNetworking"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinPDF"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinPhotoSource"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinRefresh"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinTimer"
+    ],
+    [
+      "Example/consumer",
+      "JobsKotlinUI"
+    ],
+    [
+      "JobsKotlinAuth",
+      "JobsKotlinUI"
+    ],
+    [
+      "JobsKotlinAuth",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinAuth",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinAvatar",
+      "JobsKotlinPhotoSource"
+    ],
+    [
+      "JobsKotlinAvatar",
+      "JobsKotlinUI"
+    ],
+    [
+      "JobsKotlinAvatar",
+      "androidx.media3:media3-exoplayer"
+    ],
+    [
+      "JobsKotlinAvatar",
+      "androidx.media3:media3-ui"
+    ],
+    [
+      "JobsKotlinAvatar",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinAvatar",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinBarcode",
+      "com.google.zxing:core"
+    ],
+    [
+      "JobsKotlinBarcode",
+      "junit:junit"
+    ],
+    [
+      "JobsKotlinClipboard",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinClipboard",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinMediaGrid",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinMediaGrid",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinMessages",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinMessages",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinMobileDB",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinMobileDB",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinMobileDB",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+    ],
+    [
+      "JobsKotlinNetworking",
+      "com.squareup.okhttp3:okhttp"
+    ],
+    [
+      "JobsKotlinNetworking",
+      "junit:junit"
+    ],
+    [
+      "JobsKotlinPDF",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinPDF",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinPhotoSource",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinPhotoSource",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinRefresh",
+      "JobsKotlinUI"
+    ],
+    [
+      "JobsKotlinRefresh",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinRefresh",
+      "androidx.test:runner"
+    ],
+    [
+      "JobsKotlinTimer",
+      "junit:junit"
+    ],
+    [
+      "JobsKotlinUI",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "JobsKotlinUI",
+      "androidx.test:runner"
+    ],
+    [
+      "app",
+      "androidx.test.ext:junit"
+    ],
+    [
+      "app",
+      "androidx.test:runner"
+    ],
+    [
+      "app",
+      "demos"
+    ],
+    [
+      "app",
+      "shell"
+    ],
+    [
+      "demos",
+      "JobsKotlinAuth"
+    ],
+    [
+      "demos",
+      "JobsKotlinAvatar"
+    ],
+    [
+      "demos",
+      "JobsKotlinBarcode"
+    ],
+    [
+      "demos",
+      "JobsKotlinClipboard"
+    ],
+    [
+      "demos",
+      "JobsKotlinMediaGrid"
+    ],
+    [
+      "demos",
+      "JobsKotlinMessages"
+    ],
+    [
+      "demos",
+      "JobsKotlinMobileDB"
+    ],
+    [
+      "demos",
+      "JobsKotlinNetworking"
+    ],
+    [
+      "demos",
+      "JobsKotlinPDF"
+    ],
+    [
+      "demos",
+      "JobsKotlinPhotoSource"
+    ],
+    [
+      "demos",
+      "JobsKotlinRefresh"
+    ],
+    [
+      "demos",
+      "JobsKotlinTimer"
+    ],
+    [
+      "demos",
+      "JobsKotlinUI"
+    ],
+    [
+      "demos",
+      "shell"
+    ]
+  ],
+  "direct": [
+    "androidx.test.ext:junit",
+    "androidx.test:runner",
+    "demos",
+    "shell"
+  ],
+  "versions": {
+    "androidx.media3:media3-exoplayer": "1.9.1",
+    "androidx.media3:media3-ui": "1.9.1",
+    "androidx.test.ext:junit": "1.3.0",
+    "androidx.test:runner": "1.7.0",
+    "com.google.zxing:core": "3.5.4",
+    "com.squareup.okhttp3:okhttp": "4.12.0",
+    "junit:junit": "4.13.2",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-core": "1.10.2"
+  },
+  "specs": [
+    {
+      "name": "Example/consumer",
+      "path": "JobsByGradle/Example/consumer/build.gradle",
+      "dependencies": [
+        "JobsKotlinAuth",
+        "JobsKotlinAvatar",
+        "JobsKotlinBarcode",
+        "JobsKotlinClipboard",
+        "JobsKotlinMediaGrid",
+        "JobsKotlinMessages",
+        "JobsKotlinMobileDB",
+        "JobsKotlinNetworking",
+        "JobsKotlinPDF",
+        "JobsKotlinPhotoSource",
+        "JobsKotlinRefresh",
+        "JobsKotlinTimer",
+        "JobsKotlinUI"
+      ]
+    },
+    {
+      "name": "JobsKotlinAuth",
+      "path": "JobsByGradle/JobsKotlinAuth/build.gradle",
+      "dependencies": [
+        "JobsKotlinUI",
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinAvatar",
+      "path": "JobsByGradle/JobsKotlinAvatar/build.gradle",
+      "dependencies": [
+        "JobsKotlinPhotoSource",
+        "JobsKotlinUI",
+        "androidx.media3:media3-exoplayer",
+        "androidx.media3:media3-ui",
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinBarcode",
+      "path": "JobsByGradle/JobsKotlinBarcode/build.gradle",
+      "dependencies": [
+        "com.google.zxing:core",
+        "junit:junit"
+      ]
+    },
+    {
+      "name": "JobsKotlinClipboard",
+      "path": "JobsByGradle/JobsKotlinClipboard/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinMediaGrid",
+      "path": "JobsByGradle/JobsKotlinMediaGrid/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinMessages",
+      "path": "JobsByGradle/JobsKotlinMessages/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinMobileDB",
+      "path": "JobsByGradle/JobsKotlinMobileDB/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner",
+        "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+      ]
+    },
+    {
+      "name": "JobsKotlinNetworking",
+      "path": "JobsByGradle/JobsKotlinNetworking/build.gradle",
+      "dependencies": [
+        "com.squareup.okhttp3:okhttp",
+        "junit:junit"
+      ]
+    },
+    {
+      "name": "JobsKotlinPDF",
+      "path": "JobsByGradle/JobsKotlinPDF/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinPhotoSource",
+      "path": "JobsByGradle/JobsKotlinPhotoSource/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinRefresh",
+      "path": "JobsByGradle/JobsKotlinRefresh/build.gradle",
+      "dependencies": [
+        "JobsKotlinUI",
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "JobsKotlinTimer",
+      "path": "JobsByGradle/JobsKotlinTimer/build.gradle",
+      "dependencies": [
+        "junit:junit"
+      ]
+    },
+    {
+      "name": "JobsKotlinUI",
+      "path": "JobsByGradle/JobsKotlinUI/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner"
+      ]
+    },
+    {
+      "name": "app",
+      "path": "app/build.gradle",
+      "dependencies": [
+        "androidx.test.ext:junit",
+        "androidx.test:runner",
+        "demos",
+        "shell"
+      ]
+    },
+    {
+      "name": "demos",
+      "path": "demos/build.gradle",
+      "dependencies": [
+        "JobsKotlinAuth",
+        "JobsKotlinAvatar",
+        "JobsKotlinBarcode",
+        "JobsKotlinClipboard",
+        "JobsKotlinMediaGrid",
+        "JobsKotlinMessages",
+        "JobsKotlinMobileDB",
+        "JobsKotlinNetworking",
+        "JobsKotlinPDF",
+        "JobsKotlinPhotoSource",
+        "JobsKotlinRefresh",
+        "JobsKotlinTimer",
+        "JobsKotlinUI",
+        "shell"
+      ]
+    },
+    {
+      "name": "shell",
+      "path": "shell/build.gradle",
+      "dependencies": []
+    }
+  ],
+  "resolved": null,
+  "notes": [
+    "按 Gradle 清单静态读取主工程、组件和独立 Example/consumer，包含本地与设备测试依赖。直连从 app 计算。",
+    "版本取自 Maven 坐标。未解析传递依赖、构建插件与运行时变体，测试依赖不代表随应用打包。"
+  ]
+}

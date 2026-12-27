@@ -1,6 +1,7 @@
 package com.jobs.androidkotlin.demos
 
 import android.annotation.SuppressLint
+import android.text.TextUtils
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -19,7 +20,17 @@ internal object JobsRemoteKitsLab {
             return
         }
         // The exercise embeds the Wasm engine and needs neither a native bridge nor network access.
+        // Translations are HTML text and data attributes, never executable script.
+        val localized = Regex("""\{\{([^{}]+)\}\}""").replace(html) {
+            val value = when (val key = it.groupValues[1]) {
+                "lang" -> panel.locale.toLanguageTag()
+                "theme" -> panel.webTheme()
+                else -> panel.localize(key)
+            }
+            TextUtils.htmlEncode(value)
+        }
         val page = WebView(panel.activity).apply {
+            setBackgroundColor(panel.ui.colors.surface)
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.blockNetworkLoads = true
@@ -27,7 +38,7 @@ internal object JobsRemoteKitsLab {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
             }
-            loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+            loadDataWithBaseURL(null, localized, "text/html", "UTF-8", null)
         }
         panel.standaloneContent = page
         panel.cleanup {

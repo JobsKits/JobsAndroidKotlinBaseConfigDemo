@@ -191,7 +191,7 @@ private class HomeLinkageScreen(private val panel: DemoPanel) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
 
-        private fun menuTitle(index: Int) = tr(menu[index] + if (rebate) ".5" else ".1")
+        private fun menuTitle(index: Int) = tr(menu[index]) + if (rebate) ".5" else ".1"
 
         fun select(index: Int, interactive: Boolean) {
             menuLabels.forEachIndexed { offset, title ->

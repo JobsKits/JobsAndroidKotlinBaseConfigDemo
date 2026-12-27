@@ -1,0 +1,16 @@
+{
+  "module": "JobsKotlinTimer",
+  "aar": "JobsKotlinTimer-debug.aar",
+  "date": "2026-12-26",
+  "sha": "bca4c8c299a244ae350028f617e258f6d78d85ba328c3e0a0ff89838650a35ea",
+  "task": "testDebugUnitTest",
+  "environment": "JBR 25 · JUnit 4",
+  "cases": [
+    "countdownResumesClampsAndResets",
+    "debounceReplacesPendingActionAndCancels",
+    "rejectsInvalidDuration",
+    "stopwatchExcludesPausedTimeAndIgnoresRepeatedStart",
+    "throttleAcceptsBoundary",
+    "tickCanBeCancelledFromItsOwnCallback"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "module": "JobsKotlinMessages",
+  "aar": "JobsKotlinMessages-debug.aar",
+  "date": "2026-12-26",
+  "sha": "f99031aa0a964b644bff16242c6e9e4d354cd41716e3a6502ada9e49b7c882af",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "customRowsFollowPinOrderAndDismissalDoesNotConfirmDelete",
+    "swipeActionsUseSnapshotAndInvokeConfiguredHandler",
+    "swipeRevealsActionsAndCancelRestoresOpenTray"
+  ]
+}

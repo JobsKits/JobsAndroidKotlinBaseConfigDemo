@@ -1,0 +1,20 @@
+// The explicit list keeps new directories from silently becoming dependencies.
+[
+    'JobsKotlinUI',
+    'JobsKotlinAuth',
+    'JobsKotlinAvatar',
+    'JobsKotlinRefresh',
+    'JobsKotlinPhotoSource',
+    'JobsKotlinMessages',
+    'JobsKotlinMediaGrid',
+    'JobsKotlinMobileDB',
+    'JobsKotlinBarcode',
+    'JobsKotlinTimer',
+    'JobsKotlinNetworking',
+    'JobsKotlinClipboard',
+    'JobsKotlinPDF'
+].each { name ->
+    def path = ':' + name
+    include path
+    project(path).projectDir = new File(settingsDir, "JobsByGradle/$name")
+}

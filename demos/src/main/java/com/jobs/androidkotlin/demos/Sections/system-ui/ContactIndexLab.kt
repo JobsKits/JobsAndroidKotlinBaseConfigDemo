@@ -50,7 +50,9 @@ internal object ContactIndexLab {
             for (section in indexLetters) {
                 headings[section] = size
                 add(Row(section, null))
-                sections[section].orEmpty().forEach { add(Row(section, it)) }
+                sections[section].orEmpty().forEach { name ->
+                    add(Row(section, if (panel.locale.language == "zh") name else latin(name)))
+                }
             }
         }
         val list = ListView(panel.activity).apply {

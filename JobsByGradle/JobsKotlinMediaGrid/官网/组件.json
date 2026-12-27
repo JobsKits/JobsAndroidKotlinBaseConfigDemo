@@ -1,0 +1,25 @@
+{
+  "name": "JobsKotlinMediaGrid",
+  "group": "媒体",
+  "label": "九宫格与预览",
+  "desc": "按稳定 ID 去重，按三列呈现最多九项媒体。支持拖动换位、拖入删除区以及只读预览。",
+  "entry": "打开九宫格，编辑模式点击末尾的添加格。只读模式点按或长按进入全屏。",
+  "limits": "本地项使用 Uri。远程预览由 PreviewResolver 提供，切页或退出时取消。Android 9 起可用系统动图解码，更低版本显示静态图。多语言宿主可用 JobsMediaGrid(activity, panel::localize) 传入译文查询函数，预览、音量和错误提示随页面语言更新。",
+  "flow": [
+    "按 ID 去重并限九项",
+    "计算添加格",
+    "编辑或预览",
+    "回传新顺序"
+  ],
+  "example": "val grid = JobsMediaGrid(activity)\ngrid.bind(items, editable = true, addAction = onAdd, change = onChange)",
+  "checks": "九项上限、去重、删除和预览取消，尾行空位不撑高网格",
+  "miss": "未验证真机拖拽触感与远程媒体授权。",
+  "actions": [
+    "添加一项",
+    "交换位置",
+    "删除一项"
+  ],
+  "storage": "组件持有显示列表，文件和访问授权由宿主管理。",
+  "source": "demos/src/main/java/com/jobs/androidkotlin/demos/Sections/media-and-navigation/MediaGridLab.kt",
+  "language": "Kotlin"
+}

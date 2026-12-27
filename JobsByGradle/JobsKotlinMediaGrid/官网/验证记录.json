@@ -1,0 +1,13 @@
+{
+  "module": "JobsKotlinMediaGrid",
+  "aar": "JobsKotlinMediaGrid-debug.aar",
+  "date": "2026-12-26",
+  "sha": "b759bba0ebc9d712ce28849e94a9ce0fed3ead7785dbd1045e82dbc212250522",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "capsAtNineUniqueItemsAndMovesAddButtonAfterDeletion",
+    "detachingReadOnlyGridCancelsPreviewAndRejectsLateResult",
+    "emptySlotsDoNotStretchTheLastRow"
+  ]
+}

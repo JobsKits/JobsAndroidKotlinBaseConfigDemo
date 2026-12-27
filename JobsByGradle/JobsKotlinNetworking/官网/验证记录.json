@@ -1,0 +1,17 @@
+{
+  "module": "JobsKotlinNetworking",
+  "aar": "JobsKotlinNetworking-debug.aar",
+  "date": "2026-12-26",
+  "sha": "be8da1df79aaece83bc58af3bea8c6f18785c1137370a466a713f2840ff36ef1",
+  "task": "testDebugUnitTest",
+  "environment": "JBR 25 · JUnit 4",
+  "cases": [
+    "acceptsSecureOrLocalEndpointsOnly",
+    "cancelledRequestCannotPublishResultAndClosedClientCannotReopen",
+    "headSkipsBodyAndErrorsUseErrorStream",
+    "postRoundTripsBytesAndClosesConnection",
+    "previewCanTruncateButDownloadsMustBeComplete",
+    "rejectsInvalidInputBeforeOpeningConnection",
+    "socketForwardsTextCloseAndCancellation"
+  ]
+}

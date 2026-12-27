@@ -4,12 +4,9 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.text.InputType
+import com.jobs.networking.JobsNetworking
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
 
 internal object NetworkLabs {
@@ -41,7 +38,7 @@ internal object NetworkLabs {
         fun append() {
             page += 1
             repeat(5) { list.addView(panel.ui.text("#${(page - 1) * 5 + it + 1} · ${panel.localize("模拟记录")}")) }
-            status.text = "${panel.localize("本地模拟数据")} · ${panel.localize("第 %d 页").replace("%d", page.toString())}"
+            status.text = "${panel.localize("本地模拟数据")} · ${panel.format("第 %d 页", page)}"
         }
         panel.pair("刷新" to { list.removeAllViews(); page = 0; append() }, "加载更多" to { append() })
         panel.action("模拟错误") { status.text = panel.localize("模拟请求失败（503）") }
@@ -50,8 +47,8 @@ internal object NetworkLabs {
     }
     private fun client(panel: DemoPanel, verb: String, upload: Boolean = false, download: Boolean = false, editable: Boolean = false) {
         val primary = if (upload || verb != "GET") "https://httpbin.org/anything" else "https://jsonplaceholder.typicode.com/posts/1"
-        val url = panel.field("HTTPS URL", primary).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; isSingleLine = true }
-        val method = if (editable) panel.field("HTTP Method", verb).apply { isSingleLine = true } else null
+        val url = panel.field("HTTPS 网址", primary).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; isSingleLine = true }
+        val method = if (editable) panel.field("HTTP 方法", verb).apply { isSingleLine = true } else null
         val body = if (verb in setOf("POST", "PUT", "PATCH") && !upload || editable) panel.field("JSON", "{\"title\":\"Jobs Kotlin Demo\"}") else null
         var selected: Uri? = null
         val state = panel.caption(if (upload) "先选取文件，再发送请求。" else verb)
@@ -66,7 +63,11 @@ internal object NetworkLabs {
         }
         val response = panel.ui.text("", 14).apply { setTextIsSelectable(true); typeface = android.graphics.Typeface.MONOSPACE }
         val worker = Executors.newSingleThreadExecutor()
-        panel.cleanup { worker.shutdownNow() }
+        val network = JobsNetworking()
+        panel.cleanup {
+            worker.shutdownNow()
+            network.close()
+        }
         val operation = panel.button(if (download) "下载到本地" else "发送请求") {
             val destination = url.text.toString().trim()
             val action = (method?.text?.toString() ?: verb).trim().uppercase(java.util.Locale.ROOT)
@@ -83,9 +84,13 @@ internal object NetworkLabs {
             worker.execute {
                 val result = runCatching {
                     val payload = if (file != null) {
-                        panel.activity.contentResolver.openInputStream(file)?.use { readLimit(it, 256 * 1024) } ?: error("File unavailable")
+                        panel.activity.contentResolver.openInputStream(file)?.use { JobsNetworking.readLimited(it, 256 * 1024) } ?: error(panel.localize("文件不可用"))
                     } else if (action in setOf("POST", "PUT", "PATCH")) content.toByteArray() else null
-                    val reply = request(destination, action, payload, if (upload) "application/octet-stream" else "application/json", if (download) 4 * 1024 * 1024 else 128 * 1024)
+                    val reply = network.request(
+                        destination, action, payload,
+                        if (upload) "application/octet-stream" else "application/json",
+                        if (download) 4 * 1024 * 1024 else 128 * 1024
+                    )
                     if (download && reply.code in 200..299) {
                         val target = File(panel.activity.filesDir, "jobs-network-download")
                         target.writeBytes(reply.body)
@@ -110,6 +115,7 @@ internal object NetworkLabs {
 
     private fun concurrency(panel: DemoPanel) {
         val worker = Executors.newFixedThreadPool(3)
+        val network = JobsNetworking()
         val views = (1..3).map { panel.caption("GET /posts/$it") }
         val trigger = panel.action("并发请求") {
             val button = panel.root.findViewWithTag<android.widget.Button>("parallel") ?: return@action
@@ -119,7 +125,9 @@ internal object NetworkLabs {
                 val resource = index + 1
                 view.text = "GET /posts/$resource · …"
                 worker.execute {
-                    val result = runCatching { request("https://jsonplaceholder.typicode.com/posts/$resource", "GET", null, null, 4096) }
+                    val result = runCatching {
+                        network.request("https://jsonplaceholder.typicode.com/posts/$resource", limit = 4096)
+                    }
                     panel.activity.runOnUiThread {
                         if (!panel.active) return@runOnUiThread
                         view.text = "GET /posts/$resource · ${result.fold({ "HTTP ${it.code} · ${it.body.size} B" }, { it.localizedMessage })}"
@@ -129,41 +137,10 @@ internal object NetworkLabs {
                 }
             }
         }.apply { tag = "parallel" }
-        panel.cleanup { trigger.isEnabled = false; worker.shutdownNow() }
-    }
-    private data class Reply(val code: Int, val body: ByteArray, val header: String)
-
-    private fun request(address: String, method: String, body: ByteArray?, type: String?, limit: Int): Reply {
-        require(method in httpVerbs) { "Unsupported HTTP method: $method" }
-        val url = URL(address)
-        require(url.protocol.equals("https", true) && url.userInfo == null && url.host.isNotBlank()) { "Use an HTTPS URL" }
-        val client = url.openConnection() as HttpURLConnection
-        try {
-            client.instanceFollowRedirects = false
-            client.connectTimeout = 7500
-            client.readTimeout = 7500
-            client.requestMethod = method
-            client.setRequestProperty("Accept", "application/json, */*")
-            if (body != null) {
-                client.doOutput = true
-                type?.let { client.setRequestProperty("Content-Type", it) }
-                client.setFixedLengthStreamingMode(body.size)
-                client.outputStream.use { it.write(body) }
-            }
-            val code = client.responseCode
-            val stream = if (code in 200..399) client.inputStream else client.errorStream
-            return Reply(code, stream?.use { readLimit(it, limit) } ?: byteArrayOf(), client.contentType.orEmpty())
-        } finally { client.disconnect() }
-    }
-    private fun readLimit(input: InputStream, limit: Int): ByteArray {
-        val output = ByteArrayOutputStream()
-        val buffer = ByteArray(4096)
-        while (true) {
-            val size = input.read(buffer)
-            if (size < 0) break
-            check(output.size() + size <= limit) { "Maximum size: $limit B" }
-            output.write(buffer, 0, size)
+        panel.cleanup {
+            trigger.isEnabled = false
+            worker.shutdownNow()
+            network.close()
         }
-        return output.toByteArray()
     }
 }

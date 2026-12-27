@@ -2,7 +2,7 @@ package com.jobs.androidkotlin.demos
 
 import com.jobs.androidkotlin.shell.ShellColorRoles
 import android.app.Activity
-import android.app.AlertDialog
+import com.jobs.androidkotlin.shell.PageDialogs
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -52,11 +52,19 @@ public interface DemoResultHost {
     fun requestDemoResult(intent: Intent, handler: (Int, Intent?) -> Unit)
 }
 
+/** 仅在同一路由刷新外观时交接数据，不持有旧页面或回调。 */
+public class ThemeState(val routeId: String) {
+    internal var initialSecure: Boolean? = null
+    internal var mediaGrid: MediaGridLab.GridState? = null
+}
+
 public class DemoPanel(
     val activity: Activity,
     val ui: Ui,
     private val translate: (String) -> String,
-    private val route: (String) -> Unit
+    private val route: (String) -> Unit,
+    val locale: java.util.Locale,
+    val themeState: ThemeState = ThemeState("")
 ) : AutoCloseable {
     val root: LinearLayout = ui.vertical().apply {
         setPadding(ui.dp(16), ui.dp(12), ui.dp(16), ui.dp(24))
@@ -68,6 +76,8 @@ public class DemoPanel(
         addView(root, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
     var active = true
+        private set
+    var rebuilding = false
         private set
     private val cleanups = mutableListOf<() -> Unit>()
     var localBack: (() -> Unit)? = null
@@ -83,7 +93,9 @@ public class DemoPanel(
     val pageContent: View get() = standaloneContent ?: view
 
     fun localize(text: String): String = translate(text)
-    fun dialog() = AlertDialog.Builder(activity, if (ui.colors.dark) android.R.style.Theme_Material_Dialog_Alert else android.R.style.Theme_Material_Light_Dialog_Alert)
+    fun format(template: String, vararg args: Any) = String.format(locale, localize(template), *args)
+    private val dialogs = PageDialogs()
+    fun dialog() = dialogs.builder(activity, ui.colors.dark)
     fun open(id: String) { if (active) route(id) }
     fun cleanup(onClose: () -> Unit) { cleanups += onClose }
     fun pick(intent: Intent, handler: (Int, Intent?) -> Unit) {
@@ -135,9 +147,15 @@ public class DemoPanel(
     }.also(::add)
     fun layoutParams(height: Int = WRAP_CONTENT) = LinearLayout.LayoutParams(MATCH_PARENT, height)
 
+    fun closeForTheme() {
+        rebuilding = true
+        close()
+    }
+
     override fun close() {
         if (!active) return
         active = false
+        dialogs.dismiss()
         cleanups.asReversed().forEach { it() }
         cleanups.clear()
     }

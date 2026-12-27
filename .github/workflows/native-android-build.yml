@@ -61,7 +61,7 @@ jobs:
           logs="$RUNNER_TEMP/android-demo-logs"
           for attempt in 1 2 3; do
             log="$logs/build-$attempt.log"
-            if ./gradlew :app:verifyDemoInputs :app:assembleDebug :app:lintDebug \
+            if ./gradlew :app:verifyDemoInputs verifyJobsByGradle \
                 --no-daemon --console=plain --max-workers=3 2>&1 | tee "$log"; then
               cp "$log" "$logs/build.log"
               break
@@ -74,6 +74,11 @@ jobs:
             fi
             sleep "$((attempt * 30))"
           done
+
+      - name: Build standalone component example
+        run: |
+          ./gradlew -p JobsByGradle/Example :consumer:assembleDebug --no-daemon --console=plain --max-workers=2 2>&1 | tee "$RUNNER_TEMP/android-demo-logs/example.log"
+          test -s JobsByGradle/Example/consumer/build/outputs/apk/debug/consumer-debug.apk
 
       - name: Verify Android manifest and APK archive
         env:
@@ -111,5 +116,7 @@ jobs:
           path: |
             ${{ runner.temp }}/android-demo-logs/
             app/build/reports/lint-results-debug.*
+            JobsByGradle/Jobs*/build/reports/lint-results-debug.*
+            JobsByGradle/Jobs*/build/test-results/testDebugUnitTest/TEST-*.xml
           if-no-files-found: ignore
           retention-days: 7

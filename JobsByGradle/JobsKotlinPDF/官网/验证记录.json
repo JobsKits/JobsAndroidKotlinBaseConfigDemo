@@ -1,0 +1,11 @@
+{
+  "module": "JobsKotlinPDF",
+  "aar": "JobsKotlinPDF-debug.aar",
+  "date": "2026-12-26",
+  "sha": "9e59e6fefc6b4c26fdf80e316629ef6984d3c9ecd103d489242f14a9a7c2630d",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "rendersBothPagesRejectsInvalidIndex"
+  ]
+}

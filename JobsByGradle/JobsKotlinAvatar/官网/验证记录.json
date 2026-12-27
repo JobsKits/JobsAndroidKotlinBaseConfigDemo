@@ -1,0 +1,12 @@
+{
+  "module": "JobsKotlinAvatar",
+  "aar": "JobsKotlinAvatar-debug.aar",
+  "date": "2026-12-26",
+  "sha": "8d7bce1891ff6ac90490e8fd95f2f29d0864324b8a9752e31695601dc392d3e9",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "keepsCurrentPhotoAcrossReorderAndPrependsCameraImage",
+    "suppressesAutoPagingForSingleItemVideoAndOptOut"
+  ]
+}

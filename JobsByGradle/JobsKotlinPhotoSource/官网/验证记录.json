@@ -1,0 +1,12 @@
+{
+  "module": "JobsKotlinPhotoSource",
+  "aar": "JobsKotlinPhotoSource-debug.aar",
+  "date": "2026-12-26",
+  "sha": "9581c76c63f26f1307faec14e594df69f5519ab5cd887884d4225eaca5572ae3",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "dismissesBeforeDispatchingOnlyTheSelectedSource",
+    "replacingPageClosesSheetWithoutSelectingSource"
+  ]
+}

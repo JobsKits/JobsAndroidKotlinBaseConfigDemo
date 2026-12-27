@@ -1,9 +1,18 @@
 <resources>
-    <style name="JobsAppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="JobsAppTheme" parent="JobsAppThemeDay" />
+    <style name="JobsAppThemeDay" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">#f3f4f9</item>
         <item name="android:colorAccent">#1561c7</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="JobsAppThemeNight" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#11141c</item>
+        <item name="android:colorAccent">#8fb9ff</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

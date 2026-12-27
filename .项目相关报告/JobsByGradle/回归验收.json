@@ -1,0 +1,948 @@
+{
+  "language": "Kotlin",
+  "testDate": "2026-12-26",
+  "device": {
+    "api": 36,
+    "abi": "arm64-v8a",
+    "physical": false
+  },
+  "builds": {
+    "build": [
+      "BUILD SUCCESSFUL in 2m 24s",
+      "1035 actionable tasks: 1035 executed"
+    ],
+    "sample": [
+      "BUILD SUCCESSFUL in 22s",
+      "271 actionable tasks: 271 executed"
+    ],
+    "live": [
+      "BUILD SUCCESSFUL in 58s",
+      "1035 actionable tasks: 1035 executed"
+    ],
+    "live-example": [
+      "BUILD SUCCESSFUL in 10s",
+      "271 actionable tasks: 271 executed"
+    ],
+    "device": [
+      "BUILD SUCCESSFUL in 2m 26s",
+      "653 actionable tasks: 13 executed, 640 up-to-date"
+    ],
+    "portable": [
+      "BUILD SUCCESSFUL in 14s",
+      "271 actionable tasks: 271 executed"
+    ],
+    "snippets": [
+      "BUILD SUCCESSFUL in 3s",
+      "110 actionable tasks: 1 executed, 109 up-to-date"
+    ]
+  },
+  "apks": {
+    "main": {
+      "package": "com.jobs.androidkotlin",
+      "file": "app/build/outputs/apk/debug/app-debug.apk",
+      "sha256": "d813ea156adbc1a20baa0078605c034103c177c4d67bd8e6e53e36993d4f7d21",
+      "workspaceSHA256": "d813ea156adbc1a20baa0078605c034103c177c4d67bd8e6e53e36993d4f7d21",
+      "differentZipEntries": [],
+      "verifiedSignature": true,
+      "verifiedZip": true,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "componentCount": 13,
+      "callSites": 152,
+      "signatureChangesOnRename": 0,
+      "updatedCallsAfterLocalization": 0
+    },
+    "example": {
+      "package": "com.jobs.example.kotlin",
+      "file": "JobsByGradle/Example/consumer/build/outputs/apk/debug/consumer-debug.apk",
+      "sha256": "322698f1fae165c9a51dc6fa3c2980c787871323ea969bf9a3bf45f1b69f2eff",
+      "workspaceSHA256": "322698f1fae165c9a51dc6fa3c2980c787871323ea969bf9a3bf45f1b69f2eff",
+      "differentZipEntries": [],
+      "verifiedSignature": true,
+      "verifiedZip": true,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
+      ],
+      "componentCount": 13,
+      "callSites": 64,
+      "signatureChangesOnRename": 0,
+      "updatedCallsAfterLocalization": 0
+    }
+  },
+  "libraries": [
+    {
+      "module": "JobsKotlinUI",
+      "aar": "JobsKotlinUI-debug.aar",
+      "date": "2026-12-26",
+      "sha": "5d00522aacfdfc7b571b8fa44882d0395f241f4617b9ddd781d180436de14ddc",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "convertsUnitsAndKeepsPaletteLocalToEachHost",
+        "feedbackCanDetachAndReattachWithoutPlayingAudio"
+      ],
+      "aarSHA256": "b50c74f374c62fcbea83df7d77254de71b288010a8a8aac674ecc6c6f126986b",
+      "xmlSHA256": [
+        "b6ca606914c14f90da8134d6d164bbca9dafab983d2ede81bfaa586c0c4fd80c"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinUI/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinAuth",
+      "aar": "JobsKotlinAuth-debug.aar",
+      "date": "2026-12-26",
+      "sha": "c3b78cea84a709d34af8627d87f1aeeda04c1b1cd9db22679cd186e112faf528",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "invalidLoginRemainsLocalAndValidLoginForwardsRememberFlag",
+        "registrationValidatesNormalizedPasswordsAndClearsOnModeChange"
+      ],
+      "aarSHA256": "c907c379af293483b6fd697de884de92d8cb8c8f25d4c8557bcbc1823740e1fa",
+      "xmlSHA256": [
+        "6d0e214cc35e100ab58623d14b9de9bd9d673f6f77be64951a44810fb2385d82"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinAuth/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinAvatar",
+      "aar": "JobsKotlinAvatar-debug.aar",
+      "date": "2026-12-26",
+      "sha": "8d7bce1891ff6ac90490e8fd95f2f29d0864324b8a9752e31695601dc392d3e9",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "keepsCurrentPhotoAcrossReorderAndPrependsCameraImage",
+        "suppressesAutoPagingForSingleItemVideoAndOptOut"
+      ],
+      "aarSHA256": "bc18a797d25ca870f9da57ff61df17f9aeaac1f3d7f7e7b8ab56f5062f188cc4",
+      "xmlSHA256": [
+        "870c6f7667fdb99b3a23b4aa3d9f54d582b9a178cfd6bb2288e14799333f8fba"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinAvatar/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinRefresh",
+      "aar": "JobsKotlinRefresh-debug.aar",
+      "date": "2026-12-26",
+      "sha": "250baca67fb3e9b69b7f094ab8e3bc9431225c675bf6691fa488c46da5a54ce6",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "handlesBothEdgesAndDiscardsShortCancelledAndOffAxisGestures",
+        "suppressesDuplicateLoadingAndSwitchesIndicatorsInPlace"
+      ],
+      "aarSHA256": "1e6aee5c71636ce1a945ae7e8b73c8b7143f1c6bda02c2a61bdf7c3d6d6b49b2",
+      "xmlSHA256": [
+        "90949673db924b3967d4176bfcbe31d03bfc8c5dd822a0fa9a0524eda10452a5"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinRefresh/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinPhotoSource",
+      "aar": "JobsKotlinPhotoSource-debug.aar",
+      "date": "2026-12-26",
+      "sha": "db357efb8a1c5d979c4db894cae42392dd4523b5d241587a768f209394d1b820",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "dismissesBeforeDispatchingOnlyTheSelectedSource"
+      ],
+      "aarSHA256": "603c0058dd9a5ef6a3725d870ea64a384a3ac37b0d8bf57604bc979244ea4dae",
+      "xmlSHA256": [
+        "ebf278e9a9febbd1ad1eaa4cda6fd8d8f813e4d8027f8031499d3f0a49cb2f72"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinPhotoSource/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinMessages",
+      "aar": "JobsKotlinMessages-debug.aar",
+      "date": "2026-12-26",
+      "sha": "f99031aa0a964b644bff16242c6e9e4d354cd41716e3a6502ada9e49b7c882af",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "customRowsFollowPinOrderAndDismissalDoesNotConfirmDelete",
+        "swipeActionsUseSnapshotAndInvokeConfiguredHandler",
+        "swipeRevealsActionsAndCancelRestoresOpenTray"
+      ],
+      "aarSHA256": "02f28e08eff9d1646549bced4941b436912e38c338be5bcef36e21bd32d1bea9",
+      "xmlSHA256": [
+        "45330aa42a631476f549c16a96c895cf31bba095c89f1cfdd129619341df70ce"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinMessages/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinMediaGrid",
+      "aar": "JobsKotlinMediaGrid-debug.aar",
+      "date": "2026-12-26",
+      "sha": "b759bba0ebc9d712ce28849e94a9ce0fed3ead7785dbd1045e82dbc212250522",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "capsAtNineUniqueItemsAndMovesAddButtonAfterDeletion",
+        "detachingReadOnlyGridCancelsPreviewAndRejectsLateResult",
+        "emptySlotsDoNotStretchTheLastRow"
+      ],
+      "aarSHA256": "27d41828cf5a956db03477d8dcc1d8333c41893adde880c25556676841227d03",
+      "xmlSHA256": [
+        "766da3e6c57a8f3a436fd79d47e3a864f1b83c1b50156178de1c7883004d5a82"
+      ],
+      "sourceChangesAfterRename": [
+        "src/androidTest/java/com/jobs/mediagrid/JobsMediaGridContractTest.kt",
+        "src/main/java/com/jobs/mediagrid/JobsMediaGrid.kt"
+      ],
+      "report": "JobsByGradle/JobsKotlinMediaGrid/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinMobileDB",
+      "aar": "JobsKotlinMobileDB-debug.aar",
+      "date": "2026-12-26",
+      "sha": "63f65557270849132f6e793989435aae9d8c4bc8f5f7de8607a105a52f176569",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "reopensAndAcknowledgesTheSameOfflineMessage"
+      ],
+      "aarSHA256": "77e823118e4bd81bf09703aad974d33d373987b524dfd279882b87928fb07fb4",
+      "xmlSHA256": [
+        "40774b5f29d9ae2fb5fd293430aff5eabfb4bd04d922f4aae6b9c75d6bd07cb3"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinMobileDB/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinBarcode",
+      "aar": "JobsKotlinBarcode-debug.aar",
+      "date": "2026-12-26",
+      "sha": "b60f61502f02be95c8a2d0b340875ea4d72f34ad52e601cf9e70c8337e9cfb49",
+      "task": "testDebugUnitTest",
+      "environment": "JBR 25 · JUnit 4",
+      "cases": [
+        "code128RoundTrips",
+        "markedQrToleratesCoveredCenter",
+        "qrRoundTripsUtf8",
+        "rejectsInvalidValues"
+      ],
+      "aarSHA256": "8dde1b103189320ae5e66cecb52edcd431d4685ad5aa59a79e6e38aa68684216",
+      "xmlSHA256": [
+        "2c7a842f52390b4a53a4fb919743b3e30d7b2bff4b86ebd5e2eecf57f28ebfb3"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinBarcode/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinTimer",
+      "aar": "JobsKotlinTimer-debug.aar",
+      "date": "2026-12-26",
+      "sha": "bca4c8c299a244ae350028f617e258f6d78d85ba328c3e0a0ff89838650a35ea",
+      "task": "testDebugUnitTest",
+      "environment": "JBR 25 · JUnit 4",
+      "cases": [
+        "countdownResumesClampsAndResets",
+        "debounceReplacesPendingActionAndCancels",
+        "rejectsInvalidDuration",
+        "stopwatchExcludesPausedTimeAndIgnoresRepeatedStart",
+        "throttleAcceptsBoundary",
+        "tickCanBeCancelledFromItsOwnCallback"
+      ],
+      "aarSHA256": "7ef1f6628a08cc20966ff775290fd5c89d7c6f61386593f881cb43cab02d644e",
+      "xmlSHA256": [
+        "19bdbecd5bb1c137f6beadd22dd9c1d4d23943f4c5bd18c143789692e74d2ece"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinTimer/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinNetworking",
+      "aar": "JobsKotlinNetworking-debug.aar",
+      "date": "2026-12-26",
+      "sha": "be8da1df79aaece83bc58af3bea8c6f18785c1137370a466a713f2840ff36ef1",
+      "task": "testDebugUnitTest",
+      "environment": "JBR 25 · JUnit 4",
+      "cases": [
+        "acceptsSecureOrLocalEndpointsOnly",
+        "cancelledRequestCannotPublishResultAndClosedClientCannotReopen",
+        "headSkipsBodyAndErrorsUseErrorStream",
+        "postRoundTripsBytesAndClosesConnection",
+        "previewCanTruncateButDownloadsMustBeComplete",
+        "rejectsInvalidInputBeforeOpeningConnection",
+        "socketForwardsTextCloseAndCancellation"
+      ],
+      "aarSHA256": "515b7ec8ec03558938816582b6d95d518d9535eaaadac98a99f00da136448408",
+      "xmlSHA256": [
+        "fdf904ce060b612846acabf7c77bde5b9d714864e2a9491ff8bf7b6d67eaf54e"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinNetworking/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinClipboard",
+      "aar": "JobsKotlinClipboard-debug.aar",
+      "date": "2026-12-26",
+      "sha": "acea2480ee55e64662f9f45518994249754ff43acbc568c584056ccb1eca2c05",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "missingServiceReturnsNoText"
+      ],
+      "aarSHA256": "e3461f00514180626476a9b6569051fa77aa919e1c99b5dd1c36e3c8c160c416",
+      "xmlSHA256": [
+        "8922955054f787981850b93cf7ae52889c80c1622d18d5f61b322d5c74fc5294"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinClipboard/官网/验证记录.json"
+    },
+    {
+      "module": "JobsKotlinPDF",
+      "aar": "JobsKotlinPDF-debug.aar",
+      "date": "2026-12-26",
+      "sha": "9e59e6fefc6b4c26fdf80e316629ef6984d3c9ecd103d489242f14a9a7c2630d",
+      "task": "connectedDebugAndroidTest",
+      "environment": "API 36 · arm64 模拟器",
+      "cases": [
+        "rendersBothPagesRejectsInvalidIndex"
+      ],
+      "aarSHA256": "17b1a9576644ac4febbebef2b2cf0be86d5e3e68ed25951b74eb3778b0bd3ea5",
+      "xmlSHA256": [
+        "5722cf6c832089c29638b1dc167bb9108a6843995de0c75a5d82d2cf6b5f85bf"
+      ],
+      "sourceChangesAfterRename": [],
+      "report": "JobsByGradle/JobsKotlinPDF/官网/验证记录.json"
+    }
+  ],
+  "lint": [
+    [
+      "app",
+      "Warning",
+      "UnusedAttribute"
+    ],
+    [
+      "app",
+      "Warning",
+      "AndroidGradlePluginVersion"
+    ],
+    [
+      "app",
+      "Warning",
+      "DataExtractionRules"
+    ],
+    [
+      "app",
+      "Warning",
+      "IconLauncherShape"
+    ],
+    [
+      "JobsKotlinMessages",
+      "Warning",
+      "ViewConstructor"
+    ],
+    [
+      "JobsKotlinMessages",
+      "Warning",
+      "ClickableViewAccessibility"
+    ],
+    [
+      "JobsKotlinMediaGrid",
+      "Warning",
+      "ViewConstructor"
+    ]
+  ],
+  "cleanLint": [
+    [
+      "app",
+      "Warning",
+      "UnusedAttribute"
+    ],
+    [
+      "app",
+      "Warning",
+      "DataExtractionRules"
+    ],
+    [
+      "app",
+      "Warning",
+      "IconLauncherShape"
+    ],
+    [
+      "JobsKotlinMessages",
+      "Warning",
+      "ViewConstructor"
+    ],
+    [
+      "JobsKotlinMessages",
+      "Warning",
+      "ClickableViewAccessibility"
+    ],
+    [
+      "JobsKotlinMediaGrid",
+      "Warning",
+      "ViewConstructor"
+    ]
+  ],
+  "localization": {
+    "homeTest": {
+      "name": "firstGroupUsesTheSelectedLanguage",
+      "classname": "com.jobs.androidkotlin.HomeLanguageTest",
+      "time": "50.190"
+    },
+    "testXMLSHA256": "61f1e2e165530893801165b6b83a32b0bc24bc414b21c2b743065839dfdb506c",
+    "languages": [
+      "zh-Hans",
+      "zh-Hant",
+      "bo",
+      "en",
+      "ja",
+      "fr",
+      "es",
+      "de",
+      "ru",
+      "ko",
+      "tl"
+    ],
+    "groups": 19,
+    "routes": 173,
+    "translatedFields": {
+      "title": 150,
+      "subtitle": 14,
+      "navigationTitle": 10,
+      "section": 6
+    },
+    "mediaLabels": 24,
+    "missing": [],
+    "negativeTest": "en/media-grid/title (九宫格), en/media-grid/navigationTitle (九宫格), en/media-grid-moments/title (朋友圈), en/media-grid-moments/navigationTitle (朋友圈)"
+  },
+  "gridRegression": {
+    "test": "emptySlotsDoNotStretchTheLastRow",
+    "beforeFix": "failed",
+    "afterFix": "passed"
+  },
+  "testCount": 36,
+  "website": {
+    "pages": 28,
+    "checks": 1340,
+    "actions": 88,
+    "copies": 132,
+    "graphs": 52,
+    "errors": 0,
+    "failures": 0,
+    "warnings": 0,
+    "widths": 84,
+    "network": 0,
+    "anchors": 136,
+    "local": 88,
+    "remote": 66,
+    "freshPages": 2,
+    "reusedPages": 26,
+    "mediaRecordChecks": 2,
+    "sourceLayoutSamples": 112,
+    "exportLayoutSamples": 32,
+    "clearances320x812": [
+      {
+        "exported": false,
+        "clearance": 2.390625
+      },
+      {
+        "exported": true,
+        "clearance": 2.390625
+      }
+    ],
+    "results": [
+      {
+        "label": "source3d-Kotlin-catalog",
+        "start": "2026-12-26T11:14:37.621Z",
+        "end": "2026-12-26T11:14:54.285Z",
+        "checks": 65,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinUI",
+        "start": "2026-12-26T11:14:54.286Z",
+        "end": "2026-12-26T11:15:03.930Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinAuth",
+        "start": "2026-12-26T11:15:03.931Z",
+        "end": "2026-12-26T11:15:11.413Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinAvatar",
+        "start": "2026-12-26T11:15:11.414Z",
+        "end": "2026-12-26T11:15:18.707Z",
+        "checks": 52,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinRefresh",
+        "start": "2026-12-26T11:15:18.708Z",
+        "end": "2026-12-26T11:15:22.046Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinPhotoSource",
+        "start": "2026-12-26T11:15:22.046Z",
+        "end": "2026-12-26T11:15:27.169Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinMessages",
+        "start": "2026-12-26T11:15:27.170Z",
+        "end": "2026-12-26T11:15:32.799Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinMediaGrid",
+        "start": "2026-12-26T11:34:12.678Z",
+        "end": "2026-12-26T11:34:20.401Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinMobileDB",
+        "start": "2026-12-26T11:15:36.463Z",
+        "end": "2026-12-26T11:15:40.156Z",
+        "checks": 48,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinBarcode",
+        "start": "2026-12-26T11:15:40.156Z",
+        "end": "2026-12-26T11:15:45.573Z",
+        "checks": 47,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinTimer",
+        "start": "2026-12-26T11:15:45.574Z",
+        "end": "2026-12-26T11:15:50.729Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinNetworking",
+        "start": "2026-12-26T11:15:50.730Z",
+        "end": "2026-12-26T11:15:55.514Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinClipboard",
+        "start": "2026-12-26T11:15:55.515Z",
+        "end": "2026-12-26T11:15:59.912Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "source3d-Kotlin-JobsKotlinPDF",
+        "start": "2026-12-26T11:15:59.913Z",
+        "end": "2026-12-26T11:16:03.884Z",
+        "checks": 44,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-catalog",
+        "start": "2026-12-26T11:16:04.107Z",
+        "end": "2026-12-26T11:16:05.613Z",
+        "checks": 63,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinUI",
+        "start": "2026-12-26T11:16:05.614Z",
+        "end": "2026-12-26T11:16:07.909Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinAuth",
+        "start": "2026-12-26T11:16:07.909Z",
+        "end": "2026-12-26T11:16:10.053Z",
+        "checks": 48,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinAvatar",
+        "start": "2026-12-26T11:16:10.054Z",
+        "end": "2026-12-26T11:16:12.307Z",
+        "checks": 54,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinRefresh",
+        "start": "2026-12-26T11:16:12.308Z",
+        "end": "2026-12-26T11:16:14.821Z",
+        "checks": 48,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinPhotoSource",
+        "start": "2026-12-26T11:16:14.821Z",
+        "end": "2026-12-26T11:16:16.600Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinMessages",
+        "start": "2026-12-26T11:16:16.600Z",
+        "end": "2026-12-26T11:16:18.468Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinMediaGrid",
+        "start": "2026-12-26T11:34:27.159Z",
+        "end": "2026-12-26T11:34:29.206Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinMobileDB",
+        "start": "2026-12-26T11:16:20.317Z",
+        "end": "2026-12-26T11:16:21.751Z",
+        "checks": 50,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinBarcode",
+        "start": "2026-12-26T11:16:21.751Z",
+        "end": "2026-12-26T11:16:22.933Z",
+        "checks": 49,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinTimer",
+        "start": "2026-12-26T11:16:22.933Z",
+        "end": "2026-12-26T11:16:24.450Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinNetworking",
+        "start": "2026-12-26T11:16:24.450Z",
+        "end": "2026-12-26T11:16:26.509Z",
+        "checks": 48,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinClipboard",
+        "start": "2026-12-26T11:16:26.509Z",
+        "end": "2026-12-26T11:16:28.499Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      },
+      {
+        "label": "export2d-Kotlin-JobsKotlinPDF",
+        "start": "2026-12-26T11:16:28.500Z",
+        "end": "2026-12-26T11:16:30.351Z",
+        "checks": 46,
+        "failures": [],
+        "errors": [],
+        "network": []
+      }
+    ]
+  },
+  "naming": {
+    "prefix": "JobsKotlin",
+    "sameNameFor": [
+      "directory",
+      "gradleProject",
+      "aarBase",
+      "website"
+    ]
+  },
+  "onDevice": {
+    "Main": [
+      "INSTALL PASS Main-Kotlin d813ea156adbc1a20baa0078605c034103c177c4d67bd8e6e53e36993d4f7d21",
+      "PAGE PASS Main-Kotlin-00-initial",
+      "EN PASS Main-Kotlin-00-initial",
+      "LABELS PASS Main-Kotlin-00-initial [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Main-Kotlin-00-initial [Timers and animations.*, Text labels.*]",
+      "PAGE PASS Main-Kotlin-00-hidden",
+      "EN PASS Main-Kotlin-00-hidden",
+      "LABELS PASS Main-Kotlin-00-hidden [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Main-Kotlin-00-hidden [Timers and animations.*, Text labels.*]",
+      "PAGE PASS Main-Kotlin-01-home",
+      "EN PASS Main-Kotlin-01-home",
+      "LABELS PASS Main-Kotlin-01-home [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Main-Kotlin-01-home [Timers and animations.*, Text labels.*]",
+      "PAGE PASS Main-Kotlin-02-menu",
+      "EN PASS Main-Kotlin-02-menu",
+      "PAGE PASS Main-Kotlin-03-search",
+      "EN PASS Main-Kotlin-03-search",
+      "PAGE PASS Main-Kotlin-04-found",
+      "EN PASS Main-Kotlin-04-found",
+      "PAGE PASS Main-Kotlin-05-qrcode",
+      "EN PASS Main-Kotlin-05-qrcode",
+      "DECODE PASS Main-Kotlin-05-qrcode QR_CODE https://jobs.dev/hello",
+      "DECODE PASS Main-Kotlin-05-qrcode QR_CODE https://www.google.com",
+      "DECODE PASS Main-Kotlin-05-qrcode CODE_128 JOBS-2025-10-18",
+      "LABELS PASS Main-Kotlin-05-qrcode [QR code with center mark, Code 128 barcode, Copy https://jobs.dev/hello, Copy https://www.google.com, Copy JOBS-2025-10-18]"
+    ],
+    "Locale": [
+      "PAGE PASS Locale-Kotlin-01-en",
+      "LABELS PASS Locale-Kotlin-01-en [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Locale-Kotlin-01-en [Timers and animations.*, Text labels.*]",
+      "PAGE PASS Locale-Kotlin-02-en-menu",
+      "EN PASS Locale-Kotlin-02-en-menu",
+      "PAGE PASS Locale-Kotlin-02-en-settings",
+      "EN PASS Locale-Kotlin-02-en-settings",
+      "PAGE PASS Locale-Kotlin-03-en-choose",
+      "PAGE PASS Locale-Kotlin-04-zh-active",
+      "PAGE PASS Locale-Kotlin-05-zh-cold",
+      "LABELS PASS Locale-Kotlin-05-zh-cold [基础功能与导航容器.*, 九宫格, 图片、动图与视频, 朋友圈, 图文和视频预览]",
+      "LABELS PASS Locale-Kotlin-05-zh-cold [计时器与动画.*, 文本标签.*]",
+      "PAGE PASS Locale-Kotlin-06-zh-menu",
+      "PAGE PASS Locale-Kotlin-06-zh-settings",
+      "PAGE PASS Locale-Kotlin-07-zh-choose",
+      "PAGE PASS Locale-Kotlin-08-en-active",
+      "PAGE PASS Locale-Kotlin-08-en-collapsed",
+      "EN PASS Locale-Kotlin-08-en-collapsed",
+      "PAGE PASS Locale-Kotlin-09-clock-on",
+      "PAGE PASS Locale-Kotlin-10-en-cold",
+      "LABELS PASS Locale-Kotlin-10-en-cold [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Locale-Kotlin-10-en-cold [Timers and animations.*, Text labels.*]",
+      "EN PASS Locale-Kotlin-10-en-cold",
+      "RESTORED PASS Kotlin default System language, clock on"
+    ],
+    "Grid": [
+      "PAGE PASS Grid-Kotlin-01-home",
+      "EN PASS Grid-Kotlin-01-home",
+      "LABELS PASS Grid-Kotlin-01-home [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Grid-Kotlin-01-home [Timers and animations.*, Text labels.*]",
+      "PAGE PASS Grid-Kotlin-02-menu",
+      "EN PASS Grid-Kotlin-02-menu",
+      "PAGE PASS Grid-Kotlin-03-search",
+      "EN PASS Grid-Kotlin-03-search",
+      "PAGE PASS Grid-Kotlin-04-found",
+      "EN PASS Grid-Kotlin-04-found",
+      "LABELS PASS Grid-Kotlin-04-found [Basics and Navigation.*, Media Grid, Photos, GIFs and videos]",
+      "PAGE PASS Grid-Kotlin-05-grid",
+      "EN PASS Grid-Kotlin-05-grid",
+      "LABELS PASS Grid-Kotlin-05-grid [Edit mode, Photo, Launch video, Animated image]",
+      "RESULT PASS Media Grid -> Grid-Kotlin-05-grid"
+    ],
+    "GIFs": [
+      "PAGE PASS GIFs-Kotlin-01-home",
+      "EN PASS GIFs-Kotlin-01-home",
+      "LABELS PASS GIFs-Kotlin-01-home [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS GIFs-Kotlin-01-home [Timers and animations.*, Text labels.*]",
+      "PAGE PASS GIFs-Kotlin-02-menu",
+      "EN PASS GIFs-Kotlin-02-menu",
+      "PAGE PASS GIFs-Kotlin-03-search",
+      "EN PASS GIFs-Kotlin-03-search",
+      "PAGE PASS GIFs-Kotlin-04-found",
+      "EN PASS GIFs-Kotlin-04-found",
+      "LABELS PASS GIFs-Kotlin-04-found [Basics and Navigation.*, Media Grid, Photos, GIFs and videos]",
+      "PAGE PASS GIFs-Kotlin-05-grid",
+      "EN PASS GIFs-Kotlin-05-grid",
+      "LABELS PASS GIFs-Kotlin-05-grid [Edit mode, Photo, Launch video, Animated image]",
+      "RESULT PASS GIFs -> GIFs-Kotlin-05-grid"
+    ],
+    "Moments": [
+      "PAGE PASS Moments-Kotlin-01-home",
+      "EN PASS Moments-Kotlin-01-home",
+      "LABELS PASS Moments-Kotlin-01-home [Basics and Navigation.*, Media Grid, Photos, GIFs and videos, Moments, Preview posts and videos]",
+      "LABELS PASS Moments-Kotlin-01-home [Timers and animations.*, Text labels.*]",
+      "PAGE PASS Moments-Kotlin-02-post",
+      "EN PASS Moments-Kotlin-02-post",
+      "PAGE PASS Moments-Kotlin-03-actions",
+      "EN PASS Moments-Kotlin-03-actions",
+      "MOMENTS PASS Kotlin localized post, actions menu"
+    ],
+    "Example": [
+      "INSTALL PASS Kotlin 322698f1fae165c9a51dc6fa3c2980c787871323ea969bf9a3bf45f1b69f2eff",
+      "PAGE PASS Kotlin-01-entry",
+      "EN PASS Kotlin-01-entry",
+      "DECODE PASS Kotlin-01-entry QR_CODE ws://127.0.0.1:8765",
+      "PAGE PASS Kotlin-02-pdf",
+      "EN PASS Kotlin-02-pdf",
+      "DECODE PASS Kotlin-02-pdf QR_CODE ws://127.0.0.1:8765",
+      "PAGE PASS Kotlin-03-database",
+      "EN PASS Kotlin-03-database",
+      "PAGE PASS Kotlin-04-sheet",
+      "EN PASS Kotlin-04-sheet",
+      "PAGE PASS Kotlin-05-camera",
+      "EN PASS Kotlin-05-camera",
+      "PAGE PASS Kotlin-06-refresh",
+      "EN PASS Kotlin-06-refresh"
+    ]
+  },
+  "screenshots": {
+    "英文首页.png": {
+      "sha256": "9b7ca91ba8c5dd729a6fb8075ca9c55d0f3d17d9296104d95e8412b9188abe77",
+      "xmlSHA256": "67590ae702c7a5cc2279feaf783eed9743be3c69e79344ba8c81deb4116cc73c",
+      "labels": [
+        "Open side menu",
+        "Feature Lab",
+        "JobsAndroidKotlinBaseConfigDemo",
+        "Demo menu",
+        "1",
+        "Basics and Navigation   (2)",
+        "Demos: 2 · Expanded",
+        "⌄",
+        "Media Grid",
+        "Photos, GIFs and videos",
+        "›",
+        "Moments",
+        "Preview posts and videos",
+        "›",
+        "2",
+        "Micro apps and containers   (5)",
+        "Demos: 5 · Tap to expand",
+        "›",
+        "3",
+        "Database   (6)",
+        "Demos: 6 · Tap to expand",
+        "›",
+        "4",
+        "System capabilities and hardware   (16)",
+        "Demos: 16 · Tap to expand",
+        "›",
+        "5",
+        "Timers and animations   (16)",
+        "Demos: 16 · Tap to expand",
+        "›",
+        "6",
+        "Text labels   (6)",
+        "Demos: 6 · Tap to expand",
+        "›",
+        "7",
+        "Alibaba Iconfont   (1)",
+        "›"
+      ]
+    },
+    "中文首页.png": {
+      "sha256": "26496745ee5ba71561011a805341bba3005dd28ec8309e89bf3c3e7561833e43",
+      "xmlSHA256": "c48d9fe46496d1bc75c2dad322224880d83ce118c43d39c0271da2934636a0ac",
+      "labels": [
+        "侧滑菜单",
+        "功能实验室",
+        "JobsAndroidKotlinBaseConfigDemo",
+        "功能菜单",
+        "1",
+        "基础功能与导航容器   (2)",
+        "示例数：2 · 已展开",
+        "⌄",
+        "九宫格",
+        "图片、动图与视频",
+        "›",
+        "朋友圈",
+        "图文和视频预览",
+        "›",
+        "2",
+        "微应用与容器技术学习   (5)",
+        "示例数：5 · 点击展开",
+        "›",
+        "3",
+        "数据库   (6)",
+        "示例数：6 · 点击展开",
+        "›",
+        "4",
+        "系统能力与硬件通信   (16)",
+        "示例数：16 · 点击展开",
+        "›",
+        "5",
+        "计时器与动画   (16)",
+        "示例数：16 · 点击展开",
+        "›",
+        "6",
+        "文本标签   (6)",
+        "示例数：6 · 点击展开",
+        "›",
+        "7",
+        "阿里巴巴矢量图标库   (1)"
+      ]
+    },
+    "朋友圈操作.png": {
+      "sha256": "c21a2c851becb436fe3f324d92d80cab5e7d44be9f5783c216972147af9fa08a",
+      "xmlSHA256": "088a00022a0f3edc3e0d6693ecac4390cc2f24d3b39afacaa40a887907a63f3a"
+    },
+    "主工程图码.png": {
+      "sha256": "e561a2a74a4cf4e2ff04e734988ed8f2eed03d97433f09d6c5d711f92b082371",
+      "xmlSHA256": "17e05a782d60ea3cb49874db0d53a4ba63117521aba8ad9493ad0d28315777b7"
+    },
+    "独立示例PDF.png": {
+      "sha256": "19278515eef946f0396cb4a5350a4672815b379337fb0d0ae47dc3488f4c8844",
+      "xmlSHA256": "6b0402e3f0c684a2bde2c8ee2f8cb37812d587c9e2b17700406100e6e60c1cf6"
+    },
+    "英文搜索.png": {
+      "sha256": "02434bc14fdab44ada14f7d6e2a1a22757062412bdcc60d878dc232a839a755b",
+      "xmlSHA256": "ecf39aa2259f9c8b55ce084a0aa396ec1af0a44323744f5c24412318ce7aacce"
+    },
+    "组件目录.png": {
+      "sha256": "2e11b9c98f61cba43bfe8957404166b41fdf54d599ad732b3c16c8ddcfbb7a8e"
+    }
+  }
+}

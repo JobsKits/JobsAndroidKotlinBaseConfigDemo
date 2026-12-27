@@ -1,0 +1,11 @@
+{
+  "module": "JobsKotlinClipboard",
+  "aar": "JobsKotlinClipboard-debug.aar",
+  "date": "2026-12-26",
+  "sha": "acea2480ee55e64662f9f45518994249754ff43acbc568c584056ccb1eca2c05",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "missingServiceReturnsNoText"
+  ]
+}

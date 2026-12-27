@@ -68,6 +68,7 @@ public class ShellAppearance(private val context: Context) {
     private fun systemKey(configured: Locale): String? {
         if (configured.language == "fil") return "tl"
         if (configured.language == "zh") {
+            if (configured.script == "Hans") return "zh-Hans"
             return if (configured.script == "Hant" || configured.country in setOf("TW", "HK", "MO")) "zh-Hant" else "zh-Hans"
         }
         return configured.language.takeIf { key -> languages.any { it.key == key } }

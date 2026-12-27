@@ -4,7 +4,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import com.jobs.mobiledb.Demo
 import org.json.JSONObject
-import java.util.Locale
 import java.util.concurrent.Executors
 
 internal class MobileDatabaseLab(private val panel: DemoPanel) {
@@ -34,9 +33,9 @@ internal class MobileDatabaseLab(private val panel: DemoPanel) {
             run("status", "切换账号", if (account == "A") "B" else "A")
         })
         pair(action("万条测速", "bench"), button("清空本账号") {
-            panel.dialog().setTitle(panel.localize("清空本账号") + " · " + account + "？")
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok) { _, _ -> run("reset", "清空本账号") }
+            panel.dialog().setTitle(panel.format("清空账号 %s？", account))
+                .setNegativeButton(panel.localize("取消"), null)
+                .setPositiveButton(panel.localize("确定")) { _, _ -> run("reset", "清空本账号") }
                 .show()
         })
         pair(previous, next)
@@ -97,7 +96,7 @@ internal class MobileDatabaseLab(private val panel: DemoPanel) {
             result.text = error
             return
         }
-        val timing = String.format(Locale.ROOT, "✓ %s · %.2f ms", panel.localize(title), data.getDouble("elapsedMs"))
+        val timing = String.format(panel.locale, "✓ %s · %.2f ms", panel.localize(title), data.getDouble("elapsedMs"))
         result.text = timing
         // 测速在独立库完成，保留当前账号的页码和消息。
         if (action == "bench") return

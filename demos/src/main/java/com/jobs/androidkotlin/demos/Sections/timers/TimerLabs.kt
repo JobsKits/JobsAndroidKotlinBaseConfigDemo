@@ -1,9 +1,6 @@
 package com.jobs.androidkotlin.demos
 
 import android.animation.ObjectAnimator
-import android.os.Handler
-import android.os.Looper
-import android.os.SystemClock
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextUtils
@@ -12,6 +9,7 @@ import android.view.animation.LinearInterpolator
 import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
+import com.jobs.timer.JobsTimer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,12 +40,10 @@ internal object TimerLabs {
         }
     }
     private fun tick(panel: DemoPanel, interval: Long, action: () -> Unit) {
-        val handler = Handler(Looper.getMainLooper())
-        val recurring = object : Runnable {
-            override fun run() { if (panel.active) { action(); handler.postDelayed(this, interval) } }
+        val task = JobsTimer.tick(interval, false) {
+            if (panel.active) action()
         }
-        handler.post(recurring)
-        panel.cleanup { handler.removeCallbacks(recurring) }
+        panel.cleanup(task::cancel)
     }
     private fun counter(panel: DemoPanel) = panel.text("00:00.00").apply {
         textSize = 44f
@@ -57,22 +53,29 @@ internal object TimerLabs {
     private fun stopwatch(panel: DemoPanel) {
         val display = counter(panel)
         val laps = panel.ui.vertical()
-        var accumulated = 0L
-        var start = 0L
+        val watch = JobsTimer.Stopwatch()
         var number = 0
-        fun elapsed() = accumulated + if (start == 0L) 0 else SystemClock.elapsedRealtime() - start
         fun update() {
-            val value = elapsed()
+            val value = watch.elapsed()
             display.text = String.format(Locale.ROOT, "%02d:%02d.%02d", value / 60_000, value / 1000 % 60, value / 10 % 100)
         }
-        panel.pair("开始" to { if (start == 0L) start = SystemClock.elapsedRealtime() }, "暂停" to {
-            if (start != 0L) { accumulated = elapsed(); start = 0 }
+        panel.pair("开始" to watch::start, "暂停" to {
+            watch.pause()
             update()
         })
-        panel.pair("计次" to { if (start != 0L) { update(); laps.addView(panel.ui.text("${++number}. ${display.text}"), 0) } },
-            "重置" to { start = 0; accumulated = 0; number = 0; laps.removeAllViews(); update() })
+        panel.pair("计次" to {
+            if (watch.running()) {
+                update()
+                laps.addView(panel.ui.text("${++number}. ${display.text}"), 0)
+            }
+        }, "重置" to {
+            watch.reset()
+            number = 0
+            laps.removeAllViews()
+            update()
+        })
         panel.add(laps)
-        tick(panel, 32) { if (start != 0L) update() }
+        tick(panel, 32) { if (watch.running()) update() }
     }
     private fun countdown(panel: DemoPanel, initial: Int) {
         val field = panel.field("秒", initial.toString()).apply {
@@ -82,108 +85,115 @@ internal object TimerLabs {
         val display = counter(panel)
         val bar = ProgressBar(panel.activity, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
         panel.add(bar)
-        var duration = initial * 1000L
-        var remaining = duration
-        var deadline = 0L
+        val timer = JobsTimer.Countdown(initial * 1000L)
         var paused = false
         var startButton: android.widget.Button? = null
         fun update() {
-            if (deadline != 0L) {
-                remaining = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0)
-                if (remaining == 0L) deadline = 0
-            }
+            val remaining = timer.remaining()
             val seconds = (remaining + 999) / 1000
             display.text = String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
-            bar.progress = (1000 * remaining / duration).toInt()
-            startButton?.isEnabled = deadline == 0L
+            bar.progress = (1000 * remaining / timer.duration).toInt()
+            startButton?.isEnabled = !timer.running()
         }
         val actions = panel.pair("开始" to start@{
-            if (deadline != 0L) return@start
+            if (timer.running()) return@start
             if (!paused) {
                 val seconds = field.text.toString().toIntOrNull()?.takeIf { it in 1..3600 }
-                if (seconds == null) { field.error = panel.localize("请输入 1–3600 秒"); return@start }
-                duration = seconds * 1000L
-                remaining = duration
+                if (seconds == null) {
+                    field.error = panel.localize("请输入 1–3600 秒")
+                    return@start
+                }
+                timer.reset(seconds * 1000L)
             }
-            deadline = SystemClock.elapsedRealtime() + remaining
+            timer.start()
             paused = false
             update()
         }, "暂停" to {
-            if (deadline != 0L) { update(); deadline = 0; paused = remaining > 0; update() }
+            if (timer.running()) {
+                timer.pause()
+                paused = timer.remaining() > 0
+                update()
+            }
         }, "重置" to {
-            deadline = 0
             paused = false
-            duration = (field.text.toString().toIntOrNull()?.coerceIn(1, 3600) ?: initial) * 1000L
-            remaining = duration
+            timer.reset((field.text.toString().toIntOrNull()?.coerceIn(1, 3600) ?: initial) * 1000L)
             update()
         })
         startButton = actions.getChildAt(0) as? android.widget.Button
-        tick(panel, 50) { if (deadline != 0L) update() }
+        tick(panel, 50) { if (startButton?.isEnabled == false) update() }
         update()
     }
     private fun manager(panel: DemoPanel) {
-        val handler = Handler(Looper.getMainLooper())
+        val singleShot = JobsTimer.Debouncer(2000)
         val values = longArrayOf(0, 0)
         val running = booleanArrayOf(false, false)
-        val next = longArrayOf(0, 0)
-        val intervals = longArrayOf(1000, 2000)
+        val timers = listOf(JobsTimer.Countdown(1000), JobsTimer.Countdown(2000))
         val labels = List(2) { panel.text("${('A' + it)} · 0") }
         val shot = panel.caption("单次任务：待启动")
-        val once = Runnable { shot.text = panel.localize("单次任务：已执行") }
         fun show(i: Int) { labels[i].text = "${'A' + i} · ${values[i]} · ${panel.localize(if (running[i]) "运行" else "暂停")}" }
         fun change(i: Int, active: Boolean) {
             running[i] = active
-            next[i] = SystemClock.elapsedRealtime() + intervals[i]
+            timers[i].reset()
+            if (active) timers[i].start()
             show(i)
         }
-        for (i in 0..1) panel.pair("启动 ${'A' + i}" to { change(i, true) }, "暂停 ${'A' + i}" to { change(i, false) })
+        for (i in 0..1) {
+            val name = 'A' + i
+            panel.pair(
+                panel.format("启动 %s", name) to { change(i, true) },
+                panel.format("暂停 %s", name) to { change(i, false) }
+            )
+        }
         panel.pair("全部暂停" to { for (i in 0..1) change(i, false) }, "全部恢复" to { for (i in 0..1) change(i, true) })
         panel.pair("单次任务" to {
-            handler.removeCallbacks(once)
             shot.text = panel.localize("单次任务：等待 2 秒")
-            handler.postDelayed(once, 2000)
-        }, "取消" to { handler.removeCallbacks(once); shot.text = panel.localize("单次任务：已取消") })
-        panel.cleanup { handler.removeCallbacksAndMessages(null) }
+            singleShot.submit { shot.text = panel.localize("单次任务：已执行") }
+        }, "取消" to {
+            singleShot.cancel()
+            shot.text = panel.localize("单次任务：已取消")
+        })
+        panel.cleanup(singleShot::cancel)
         tick(panel, 100) {
-            val now = SystemClock.elapsedRealtime()
-            for (i in 0..1) if (running[i] && now >= next[i]) {
+            for (i in 0..1) if (running[i] && timers[i].remaining() == 0L) {
                 values[i] += 1
-                next[i] = now + intervals[i]
+                timers[i].reset()
+                timers[i].start()
                 show(i)
             }
         }
     }
     private fun rateLimit(panel: DemoPanel) {
-        val handler = Handler(Looper.getMainLooper())
-        var lastClick = -1000L
+        val debounce = JobsTimer.Debouncer(600)
+        val gate = JobsTimer.Throttle(800)
         var clicks = 0
         var passed = 0
-        val throttle = panel.text("节流 0 / 0")
+        val throttle = panel.text("${panel.localize("节流")} 0 / 0")
         panel.action("节流") {
             clicks += 1
-            val now = SystemClock.elapsedRealtime()
-            if (now - lastClick >= 800) { passed += 1; lastClick = now }
+            if (gate.allow()) passed += 1
             throttle.text = "${panel.localize("节流")} $passed / $clicks"
         }
         val result = panel.caption("防抖")
         var requestCount = 0
         var executionCount = 0
-        val deferred = Runnable { result.text = "${panel.localize("防抖")} ${++executionCount} / $requestCount" }
         panel.action("防抖") {
             requestCount += 1
-            handler.removeCallbacks(deferred)
-            handler.postDelayed(deferred, 600)
+            debounce.submit {
+                result.text = "${panel.localize("防抖")} ${++executionCount} / $requestCount"
+            }
         }
-        panel.cleanup { handler.removeCallbacks(deferred) }
+        panel.cleanup(debounce::cancel)
     }
     private fun clock(panel: DemoPanel) {
         val zones = listOf("Asia/Shanghai", "America/New_York", "Europe/London", "Asia/Tokyo")
         val main = counter(panel)
-        val labels = zones.map { zone -> zone to panel.text(zone) }
-        fun format(zone: String) = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).apply { timeZone = TimeZone.getTimeZone(zone) }.format(Date())
+        val names = android.icu.text.TimeZoneNames.getInstance(panel.locale)
+        val cities = zones.associateWith { zone -> names.getExemplarLocationName(zone) ?: zone }
+        val labels = zones.map { zone -> zone to panel.text(cities.getValue(zone)) }
+        fun format(zone: String) = SimpleDateFormat("HH:mm:ss", panel.locale).apply { timeZone = TimeZone.getTimeZone(zone) }.format(Date())
         tick(panel, 1000) {
             main.text = format(TimeZone.getDefault().id)
-            labels.forEach { (zone, label) -> label.text = "$zone   ${format(zone)}" }
+            labels.forEach { (zone, label) -> label.text = "${cities.getValue(zone)}   ${format(zone)}" }
         }
     }
     private fun rotation(panel: DemoPanel) {
@@ -216,7 +226,7 @@ internal object TimerLabs {
         label.animate().scaleX(1f).scaleY(1f).setDuration(250).start()
     }
     private fun marquee(panel: DemoPanel) {
-        val strip = panel.text("Jobs · 跑马灯 / 轮播图 · ${"Jobs Base Config Demo · ".repeat(6)}").apply {
+        val strip = panel.text("Jobs · ${panel.localize("跑马灯 / 轮播图")} · ${"Jobs Base Config Demo · ".repeat(6)}").apply {
             isSingleLine = true
             ellipsize = TextUtils.TruncateAt.MARQUEE
             marqueeRepeatLimit = -1

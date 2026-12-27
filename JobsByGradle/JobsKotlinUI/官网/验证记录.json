@@ -1,0 +1,12 @@
+{
+  "module": "JobsKotlinUI",
+  "aar": "JobsKotlinUI-debug.aar",
+  "date": "2026-12-26",
+  "sha": "5d00522aacfdfc7b571b8fa44882d0395f241f4617b9ddd781d180436de14ddc",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "convertsUnitsAndKeepsPaletteLocalToEachHost",
+    "feedbackCanDetachAndReattachWithoutPlayingAudio"
+  ]
+}

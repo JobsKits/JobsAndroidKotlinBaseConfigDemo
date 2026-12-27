@@ -1,8 +1,8 @@
 package com.jobs.androidkotlin.demos
 
+import com.jobs.clipboard.JobsClipboard
+import com.jobs.pdf.JobsPDF
 import android.animation.ValueAnimator
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,11 +10,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Region
-import android.graphics.pdf.PdfDocument
-import android.graphics.pdf.PdfRenderer
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.MotionEvent
@@ -23,12 +20,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.Toast
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.MultiFormatWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
-import java.io.File
-import java.util.Locale
+import com.jobs.barcode.JobsBarcode
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -65,13 +57,13 @@ internal object ExtraLabs {
 
     private fun tasks(panel: DemoPanel) {
         val handler = Handler(Looper.getMainLooper())
-        val count = panel.text("心跳 0")
+        val count = panel.text(panel.format("心跳 %d", 0))
         var beats = 0
         var running = false
         val heartbeat = object : Runnable {
             override fun run() {
                 if (!running) return
-                count.text = "心跳 ${++beats}"
+                count.text = panel.format("心跳 %d", ++beats)
                 handler.postDelayed(this, 1000)
             }
         }
@@ -89,19 +81,19 @@ internal object ExtraLabs {
         val burst = object : Runnable {
             override fun run() {
                 if (remaining <= 0) return
-                events.text = "批次已执行 ${4 - remaining--}/3"
+                events.text = panel.format("批次已执行 %d/3", 4 - remaining--)
                 if (remaining > 0) handler.postDelayed(this, 350)
             }
         }
         panel.pair("调度 3 次任务" to {
             handler.removeCallbacks(burst)
             remaining = 3
-            events.text = "已调度"
+            events.text = panel.localize("已调度")
             handler.postDelayed(burst, 350)
         }, "取消批次任务" to {
             remaining = 0
             handler.removeCallbacks(burst)
-            events.text = "已取消"
+            events.text = panel.localize("已取消")
         })
         panel.cleanup { handler.removeCallbacksAndMessages(null) }
     }
@@ -116,7 +108,7 @@ internal object ExtraLabs {
                 val elapsed = SystemClock.elapsedRealtime() - started
                 cells.forEachIndexed { index, cell ->
                     val remaining = ((10 + index) * 1000L + 999 - elapsed).coerceAtLeast(0) / 1000
-                    cell.text = String.format(Locale.ROOT, "第 %02d 项    %02d 秒", index + 1, remaining)
+                    cell.text = panel.format("第 %02d 项    %02d 秒", index + 1, remaining)
                 }
                 handler.postDelayed(this, 250)
             }
@@ -130,7 +122,7 @@ internal object ExtraLabs {
         protected val ui = panel.ui
         protected val palette = ui.colors
 
-        init { contentDescription = description }
+        init { contentDescription = panel.localize(description) }
 
         protected fun label(canvas: Canvas, text: String, x: Float, y: Float, size: Number, color: Int) {
             brush.color = color
@@ -151,14 +143,14 @@ internal object ExtraLabs {
     }
 
     private fun wheel(panel: DemoPanel) {
-        val names = listOf("学习", "休息", "运动", "读书", "听歌", "继续")
+        val names = listOf("学习", "休息", "运动", "读书", "听歌", "继续").map(panel::localize)
         val colors = listOf(0xff2e5ea5, 0xff705198, 0xff954270, 0xffa7592b, 0xff336e52, 0xff265e76)
         val result = panel.text("点选扇区，或转动轮盘")
         var rotation = 0f
         var motion: ValueAnimator? = null
         fun showChoice() {
             val entry = Math.floorMod(floor((-90 - rotation) / 60f).toInt(), names.size)
-            result.text = "当前结果  ${names[entry]}"
+            result.text = "${panel.localize("当前结果")} · ${names[entry]}"
         }
 
         val scene = object : Graphic(panel, "可拖动六格轮盘") {
@@ -236,7 +228,7 @@ internal object ExtraLabs {
     private fun rain(panel: DemoPanel) {
         val handler = Handler(Looper.getMainLooper())
         val packets = mutableListOf<Packet>()
-        val score = panel.text("已接到 0 个")
+        val score = panel.text(panel.format("已接到 %d 个", 0))
         var caught = 0
         var producing = false
         var next = 0L
@@ -252,7 +244,7 @@ internal object ExtraLabs {
                     val size = ui.dp(17).toFloat()
                     brush.color = 0xffae2939.toInt()
                     canvas.drawRoundRect(x - size, y - size, x + size, y + size, size / 3, size / 3, brush)
-                    label(canvas, "福", x, y + ui.dp(5), 15, Color.WHITE)
+                    label(canvas, if (panel.locale.language == "zh") "福" else "★", x, y + ui.dp(5), 15, Color.WHITE)
                 }
             }
 
@@ -264,7 +256,7 @@ internal object ExtraLabs {
                 }
                 if (index >= 0) {
                     packets.removeAt(index)
-                    score.text = "已接到 ${++caught} 个"
+                    score.text = panel.format("已接到 %d 个", ++caught)
                     performClick()
                 }
                 return true
@@ -287,7 +279,7 @@ internal object ExtraLabs {
             if (!producing) {
                 handler.removeCallbacks(animation)
                 packets.clear()
-                score.text = "已接到 0 个"
+                score.text = panel.format("已接到 %d 个", 0)
                 caught = 0
                 next = 0
                 producing = true
@@ -298,7 +290,7 @@ internal object ExtraLabs {
     }
 
     private fun rotation(panel: DemoPanel) {
-        val input = panel.field("输入文字", "Jobs")
+        val input = panel.field("输入文本", "Jobs")
         val preview = panel.ui.text("Jobs", 23).apply { gravity = Gravity.CENTER }
         display(panel, preview, 160)
         panel.pair(*listOf(0f, 90f, 180f, 270f).map { degree ->
@@ -361,7 +353,7 @@ internal object ExtraLabs {
                     }
                     MotionEvent.ACTION_UP -> if (travel <= ui.dp(8)) {
                         tags.lastOrNull { hypot(event.x - it.x, event.y - it.y) <= ui.dp(20) }?.let {
-                            selection.text = "已选标签 ${it.label}"
+                            selection.text = panel.format("已选标签 %d", it.label)
                             performClick()
                         }
                     }
@@ -392,18 +384,18 @@ internal object ExtraLabs {
             override fun onDraw(canvas: Canvas) {
                 brush.color = palette.accent
                 canvas.drawPath(outline, brush)
-                label(canvas, "点我", width / 2f, height / 2f + ui.dp(6), 18, palette.onAccent)
+                label(canvas, panel.localize("点我"), width / 2f, height / 2f + ui.dp(6), 18, palette.onAccent)
             }
 
             override fun performClick(): Boolean {
-                result.text = "命中 ${++hits} 次"
+                result.text = panel.format("命中 %d 次", ++hits)
                 return super.performClick()
             }
 
             override fun onTouchEvent(event: MotionEvent): Boolean {
                 if (event.actionMasked == MotionEvent.ACTION_UP) {
                     if (hit.contains(event.x.toInt(), event.y.toInt())) performClick()
-                    else result.text = "未命中"
+                    else result.text = panel.localize("未命中")
                 }
                 return true
             }
@@ -416,7 +408,7 @@ internal object ExtraLabs {
     private fun dock(panel: DemoPanel) {
         val ui = panel.ui
         val track = FrameLayout(panel.activity).apply { setBackgroundColor(ui.colors.surface) }
-        val handle = ui.text("拖动吸附").apply {
+        val handle = ui.text(panel.localize("拖动吸附")).apply {
             gravity = Gravity.CENTER
             setTextColor(ui.colors.onAccent)
             setBackgroundColor(ui.colors.accent)
@@ -448,72 +440,41 @@ internal object ExtraLabs {
     }
 
     private fun barcode(panel: DemoPanel) {
-        addSymbol(panel, "https://jobs.dev/hello", BarcodeFormat.QR_CODE)
-        addSymbol(panel, "https://www.google.com", BarcodeFormat.QR_CODE, withLogo = true)
-        addSymbol(panel, "JOBS-2025-10-18", BarcodeFormat.CODE_128)
+        addSymbol(panel, "https://jobs.dev/hello", JobsBarcode.Format.QR)
+        addSymbol(panel, "https://www.google.com", JobsBarcode.Format.QR_MARKED)
+        addSymbol(panel, "JOBS-2025-10-18", JobsBarcode.Format.CODE_128)
     }
 
-    private fun addSymbol(panel: DemoPanel, value: String, format: BarcodeFormat, withLogo: Boolean = false) {
-        val qr = format == BarcodeFormat.QR_CODE
-        val bitmap = runCatching {
-            val options = mutableMapOf<EncodeHintType, Any>(EncodeHintType.MARGIN to if (qr) 4 else 20)
-            if (qr) options[EncodeHintType.ERROR_CORRECTION] = if (withLogo) ErrorCorrectionLevel.H else ErrorCorrectionLevel.M
-            val bits = MultiFormatWriter().encode(value, format, if (qr) 360 else 520, if (qr) 360 else 164, options)
-            val pixels = IntArray(bits.width * bits.height) {
-                if (bits.get(it % bits.width, it / bits.width)) Color.BLACK else Color.WHITE
-            }
-            Bitmap.createBitmap(bits.width, bits.height, Bitmap.Config.ARGB_8888).also {
-                it.setPixels(pixels, 0, bits.width, 0, 0, bits.width, bits.height)
-                if (withLogo) {
-                    val point = bits.width / 2f
-                    val brush = Paint(Paint.ANTI_ALIAS_FLAG)
-                    val canvas = Canvas(it)
-                    brush.color = Color.WHITE
-                    canvas.drawCircle(point, point, 32f, brush)
-                    brush.color = 0xff1864bd.toInt()
-                    canvas.drawCircle(point, point, 26f, brush)
-                    brush.color = Color.WHITE
-                    brush.textAlign = Paint.Align.CENTER
-                    brush.textSize = 38f
-                    canvas.drawText("J", point, point + 13f, brush)
-                }
-            }
-        }.getOrElse {
+    private fun addSymbol(panel: DemoPanel, value: String, format: JobsBarcode.Format) {
+        val qr = format != JobsBarcode.Format.CODE_128
+        val withLogo = format == JobsBarcode.Format.QR_MARKED
+        val bitmap = runCatching { JobsBarcode.render(value, format) }.getOrElse {
             panel.caption("生成图码失败")
             return
         }
         val image = ImageView(panel.activity).apply {
             setImageBitmap(bitmap)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "复制 $value"
+            contentDescription = "${panel.localize("复制")} $value"
             setOnClickListener {
-                val manager = panel.activity.getSystemService(ClipboardManager::class.java)
-                manager?.setPrimaryClip(ClipData.newPlainText("Demo", value))
-                Toast.makeText(panel.activity, "已复制", Toast.LENGTH_SHORT).show()
+                val copied = JobsClipboard.copy(panel.activity, "Demo", value)
+                Toast.makeText(panel.activity, panel.localize(if (copied) "复制成功" else "复制失败"), Toast.LENGTH_SHORT).show()
             }
         }
         display(panel, image, if (qr) 180 else 96)
         panel.caption(if (withLogo) "带中心标记的二维码" else if (qr) value else "Code128 条形码").gravity = Gravity.CENTER
     }
 
-    private fun createPdf(panel: DemoPanel, file: File) {
-        val document = PdfDocument()
+    private fun createPdf(panel: DemoPanel): JobsPDF {
         val brush = Paint(Paint.ANTI_ALIAS_FLAG)
-        try {
-            for (index in 1..2) {
-                val page = document.startPage(PdfDocument.PageInfo.Builder(385, 520, index).create())
-                brush.color = Color.BLACK
-                brush.textSize = 23f
-                page.canvas.drawText("Jobs Android PDF Demo", 32f, 66f, brush)
-                brush.textSize = 16f
-                page.canvas.drawText("Page $index of 2", 32f, 105f, brush)
-                brush.color = 0xff246ab0.toInt()
-                page.canvas.drawRect(32f, 138f, 320f, 148f, brush)
-                document.finishPage(page)
-            }
-            file.outputStream().use(document::writeTo)
-        } finally {
-            document.close()
+        return JobsPDF.create(panel.activity.cacheDir, 385, 520, 2) { canvas, index ->
+            brush.color = Color.BLACK
+            brush.textSize = 23f
+            canvas.drawText("Jobs Android PDF", 32f, 66f, brush)
+            brush.textSize = 16f
+            canvas.drawText(panel.format("第 %d 页 / %d", index, 2), 32f, 105f, brush)
+            brush.color = 0xff246ab0.toInt()
+            canvas.drawRect(32f, 138f, 320f, 148f, brush)
         }
     }
 
@@ -521,37 +482,22 @@ internal object ExtraLabs {
         val state = panel.caption("点击加载本地 PDF")
         val preview = ImageView(panel.activity).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "PDF 预览"
+            contentDescription = panel.localize("PDF 预览")
         }
-        var reader: PdfRenderer? = null
+        var reader: JobsPDF? = null
         var page = 0
         fun update() {
             val book = reader ?: return
-            book.openPage(page).use { image ->
-                val drawing = Bitmap.createBitmap(image.width * 2, image.height * 2, Bitmap.Config.ARGB_8888)
-                drawing.eraseColor(Color.WHITE)
-                image.render(drawing, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                preview.setImageBitmap(drawing)
-            }
-            state.text = "第 ${page + 1} 页 / ${book.pageCount}"
+            preview.setImageBitmap(book.render(page))
+            state.text = panel.format("第 %d 页 / %d", page + 1, book.pageCount)
         }
         panel.action("点我加载 PDF") {
             if (reader == null) {
-                val file = File.createTempFile("jobs-demo-", ".pdf", panel.activity.cacheDir)
                 try {
-                    createPdf(panel, file)
-                    val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-                    reader = try {
-                        PdfRenderer(descriptor)
-                    } catch (error: Exception) {
-                        descriptor.close()
-                        throw error
-                    }
+                    reader = createPdf(panel)
                     display(panel, preview, 340)
                 } catch (_: Exception) {
-                    state.text = "无法打开 PDF"
-                } finally {
-                    file.delete()
+                    state.text = panel.localize("无法打开 PDF")
                 }
             }
             update()

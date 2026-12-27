@@ -2,6 +2,7 @@ package com.jobs.androidkotlin.demos
 
 import android.content.Context
 import android.graphics.Typeface
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +11,7 @@ import android.webkit.ServiceWorkerClient
 import android.webkit.ServiceWorkerController
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.text.TextUtils
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -19,6 +21,18 @@ import android.widget.Toast
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.util.Locale
+
+// Use the app palette for embedded content even when system night mode differs.
+internal fun DemoPanel.webTheme(): String = with(ui.colors) {
+    String.format(Locale.ROOT,
+        "color-scheme:%s;--paper:#%06x;--ink:#%06x;--note:#%06x;--soft:#%06x;--line:#%06x;" +
+            "--accent:#%06x;--on-accent:#%06x;--danger:#%06x;" +
+            "color:var(--ink);background:var(--paper);accent-color:var(--accent)",
+        if (dark) "dark" else "light", surface and 0xffffff, text and 0xffffff, muted and 0xffffff,
+        containerSecondary and 0xffffff, line and 0xffffff,
+        accent and 0xffffff, onAccent and 0xffffff, danger and 0xffffff)
+}
 
 internal object ContainerLabs {
     val IDS = setOf("JobsMicroApplicationDemoVC", "JobsMultiSessionDemoVC", "JobsMPaaSDemoVC", "JobsSandboxDemoVC", "JobsPWADemoVC")
@@ -80,13 +94,18 @@ internal object ContainerLabs {
         }
 
         fun record(message: String) {
-            history.addFirst(panel.localize(message))
+            append(panel.localize(message))
+        }
+
+        fun append(message: String) {
+            history.addFirst(message)
             if (history.size > 24) history.removeLast()
             log.text = history.joinToString("\n\n")
         }
     }
 
     private fun localView(panel: DemoPanel): WebView = WebView(panel.activity).apply {
+        setBackgroundColor(panel.ui.colors.surface)
         settings.javaScriptEnabled = true
         settings.allowFileAccess = false
         settings.allowContentAccess = false
@@ -126,18 +145,24 @@ internal object ContainerLabs {
         }
     }
 
+    private fun DemoPanel.html(key: String) = TextUtils.htmlEncode(localize(key))
+
     private fun bridge(panel: DemoPanel) {
         val lesson = Lesson(panel, "内置网页只可调用已注册的宿主能力；结果在网页和原生日志中显示。")
         val view = localView(panel)
         view.settings.blockNetworkLoads = true
-        view.addJavascriptInterface(Bridge(panel, lesson::record), "JobsDemo")
-        val scheme = if (panel.ui.colors.dark) "dark" else "light"
+        view.addJavascriptInterface(Bridge(panel, lesson::append), "JobsDemo")
         val page = """
-            <!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-            <style>:root{color-scheme:$scheme}body{font:16px system-ui;margin:12px}button,input{font:inherit;padding:10px;margin:3px}</style>
-            <input id="note" value="Jobs Micro App" aria-label="Note"><br>
-            <button onclick="send('environment')">Native Info</button><button onclick="send('toast')">Toast</button>
-            <button onclick="send('write')">Save</button><button onclick="send('read')">Read</button><button onclick="send('unknown')">Denied Action</button>
+            <!doctype html><html lang="${panel.locale.toLanguageTag()}" style="${panel.webTheme()}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+            body{font:16px system-ui;margin:12px}
+            button,input{font:inherit;padding:10px;margin:3px;border-radius:8px}
+            input{color:inherit;background:var(--paper);border:1px solid var(--note);box-sizing:border-box;max-width:calc(100% - 6px)}
+            button{background:var(--accent);color:var(--on-accent);border:none}
+            </style>
+            <input id="note" value="Jobs Micro App" aria-label="${panel.html("微应用草稿")}"><br>
+            <button onclick="send('environment')">${panel.html("宿主信息")}</button><button onclick="send('toast')">${panel.html("提示")}</button>
+            <button onclick="send('write')">${panel.html("保存")}</button><button onclick="send('read')">${panel.html("读取")}</button><button onclick="send('unknown')">${panel.html("调用未注册能力")}</button>
             <output id="status"></output><script>
             function send(action) {
                 const result=JSON.parse(JobsDemo.invoke(action, document.getElementById('note').value));
@@ -158,7 +183,7 @@ internal object ContainerLabs {
     }
 
     private fun sessions(panel: DemoPanel) {
-        val lesson = Lesson(panel, "在 A 点 +1，再切 B 点「读取」并试 −1。切回 A 比较各自的计数和会话草稿。")
+        val lesson = Lesson(panel, "在 A 点 +1，再切 B 点「读取」并试 −1。切回 A 比较计数和账号备注。")
         val prefs = panel.activity.getSharedPreferences("jobs.demo.sessions", Context.MODE_PRIVATE)
         var selected = "A"
         val status = panel.text("")
@@ -170,12 +195,12 @@ internal object ContainerLabs {
             addView(nickname, panel.layoutParams())
         }
         fun show(action: String) {
-            status.text = "${panel.localize("账户")} $selected · ${panel.localize("本地计数")} ${prefs.getInt("count-$selected", 0)}"
+            status.text = "${panel.localize("账号")} $selected · ${panel.localize("本地计数")} ${prefs.getInt("count-$selected", 0)}"
             nickname.setText(prefs.getString("note-$selected", ""))
             lesson.record("${panel.localize(action)}\n${status.text}")
         }
         for (account in listOf("A", "B")) {
-            lesson.action("切换到账户 $account") {
+            lesson.action(panel.format("切换到账户 %s", account)) {
                 selected = account
                 show("已切换账户")
             }
@@ -206,7 +231,7 @@ internal object ContainerLabs {
         fun open(panel: DemoPanel, id: String)
     }
     private val localAdapter = object : MiniPlatform {
-        override val name = "Android Local Adapter"
+        override val name = "Android 本地适配器"
         override fun installed() = listOf("JobsMicroApplicationDemoVC", "JobsMultiSessionDemoVC", "JobsSandboxDemoVC")
         override fun open(panel: DemoPanel, id: String) { if (id in installed()) panel.open(id) }
     }
@@ -233,7 +258,7 @@ internal object ContainerLabs {
         }
         lesson.action("读取注册目录与本地包") {
             list.removeAllViews()
-            list.addView(panel.ui.text(localAdapter.name, 15))
+            list.addView(panel.ui.text(panel.localize(localAdapter.name), 15))
             localAdapter.installed().forEachIndexed { index, id ->
                 list.addView(panel.button(names[index]) { open(id) }, panel.layoutParams())
             }
@@ -272,10 +297,17 @@ internal object ContainerLabs {
         }
         fun perform(action: (File) -> String) {
             val result = runCatching { action(Namespace(panel.activity, activeSpace).open(name.text.toString())) }
-                .getOrElse { "${panel.localize("操作被拒绝")} · ${it.localizedMessage}" }
-            lesson.record(result)
+                .getOrElse { error ->
+                    if (error is IllegalArgumentException) {
+                        panel.localize("路径无效：请填写模块内的相对文件名。")
+                    } else {
+                        Log.e("ContainerLabs", "Sandbox", error)
+                        panel.localize("操作被拒绝")
+                    }
+                }
+            lesson.append(result)
         }
-        val switchModule = lesson.action("切换到 module-b") {}
+        val switchModule = lesson.action(panel.localize("切换到 %@").replace("%@", "module-b")) {}
         switchModule.setOnClickListener {
             activeSpace = if (activeSpace == "A") "B" else "A"
             prefix.text = "module-${activeSpace.lowercase()}"
@@ -302,17 +334,17 @@ internal object ContainerLabs {
     private fun offline(panel: DemoPanel) {
         val lesson = Lesson(panel, "内置包 · 可查看 WebView Service Worker 和缓存命中状态。")
         val view = localView(panel)
-        val scheme = if (panel.ui.colors.dark) "dark" else "light"
+        val theme = panel.webTheme()
         val settings = ServiceWorkerController.getInstance()
         settings.setServiceWorkerClient(object : ServiceWorkerClient() {
-            override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = response(request, scheme)
+            override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = response(panel, request, theme)
         })
         panel.cleanup {
             settings.setServiceWorkerClient(null)
         }
         view.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = !request.url.toString().startsWith(origin)
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = response(request, scheme)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = response(panel, request, theme)
         }
         lesson.action("重新载入离线包") {
             view.reload()
@@ -329,7 +361,7 @@ internal object ContainerLabs {
         view.loadUrl(origin)
     }
 
-    private fun response(request: WebResourceRequest, scheme: String): WebResourceResponse? {
+    private fun response(panel: DemoPanel, request: WebResourceRequest, theme: String): WebResourceResponse? {
         if (!request.url.toString().startsWith(origin)) return null
         val asset = when (request.url.path) {
             "/worker.js" -> "application/javascript" to """
@@ -344,15 +376,19 @@ internal object ContainerLabs {
             """.trimIndent()
             "/offline.json" -> "application/json" to """{"title":"Jobs Offline Demo","version":1}"""
             "/" -> "text/html" to """
-                <!doctype html><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-                <style>:root{color-scheme:$scheme}body{font:16px system-ui;margin:12px}button{font:inherit;padding:10px}</style>
-                <p id="worker">Registering Service Worker</p><button id="read">Read Offline Data</button><pre id="result"></pre>
+                <!doctype html><html lang="${panel.locale.toLanguageTag()}" style="$theme"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+                <style>
+                body{font:16px system-ui;margin:12px}
+                button{font:inherit;padding:10px;border-radius:8px;background:var(--accent);color:var(--on-accent);border:none}
+                </style>
+                <p id="worker" data-ready="${panel.html("Service Worker 已就绪")}" data-local="${panel.html("本地包已就绪")}">${panel.html("正在注册 Service Worker")}</p>
+                <button id="read">${panel.html("读取离线数据")}</button><pre id="result"></pre>
                 <script>
                 const status = document.querySelector('#worker');
                 if ('serviceWorker' in navigator) {
                     navigator.serviceWorker.register('/worker.js').then(()=>navigator.serviceWorker.ready)
-                      .then(()=>status.textContent='Service Worker ready').catch(()=>status.textContent='Local package ready');
-                } else status.textContent='Local package ready';
+                      .then(()=>status.textContent=status.dataset.ready).catch(()=>status.textContent=status.dataset.local);
+                } else status.textContent=status.dataset.local;
                 document.querySelector('#read').onclick=async()=>{
                     const response=await fetch('/offline.json');
                     document.querySelector('#result').textContent=JSON.stringify(await response.json(),null,2);

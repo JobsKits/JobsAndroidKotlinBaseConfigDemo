@@ -1,13 +1,13 @@
 package com.jobs.androidkotlin.demos
 
+import com.jobs.clipboard.JobsClipboard
 import android.app.AlertDialog
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.text.InputType
+import android.util.Log
 import android.widget.Toast
 import java.util.concurrent.Executors
 
@@ -20,6 +20,8 @@ internal object DatabaseLabs {
         "JobsRealmDemoVC" to Screen("Realm", "realm.sqlite"), "WCDBDemoVC" to Screen("WCDB", "wcdb.sqlite"),
         "ObjectBoxDemoVC" to Screen("ObjectBox", "object-box.sqlite")
     )
+
+    private class MissingRecord : IllegalStateException("没有找到原记录")
 
     private class PeopleStore(context: Context, filename: String) : SQLiteOpenHelper(context, filename, null, 2) {
         init { setWriteAheadLoggingEnabled(true) }
@@ -40,7 +42,9 @@ internal object DatabaseLabs {
         fun save(id: Long?, name: String, age: Int) {
             val values = ContentValues().apply { put("name", name); put("age", age) }
             if (id == null) writableDatabase.insertOrThrow("person", null, values)
-            else check(writableDatabase.update("person", values, "_id = ?", arrayOf(id.toString())) == 1)
+            else if (writableDatabase.update("person", values, "_id = ?", arrayOf(id.toString())) != 1) {
+                throw MissingRecord()
+            }
         }
         fun delete(id: Long) { writableDatabase.delete("person", "_id = ?", arrayOf(id.toString())) }
         fun clear() { writableDatabase.delete("person", null, null) }
@@ -54,8 +58,8 @@ internal object DatabaseLabs {
         panel.title(screen.title)
         panel.caption("Android SQLite · WAL")
         panel.action("复制数据库路径") {
-            panel.activity.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("SQLite", path))
-            Toast.makeText(panel.activity, panel.localize("复制成功"), Toast.LENGTH_SHORT).show()
+            val copied = JobsClipboard.copy(panel.activity, "SQLite", path)
+            Toast.makeText(panel.activity, panel.localize(if (copied) "复制成功" else "复制失败"), Toast.LENGTH_SHORT).show()
         }
         panel.caption(path).setTextIsSelectable(true)
         val rows = panel.ui.vertical()
@@ -78,7 +82,10 @@ internal object DatabaseLabs {
                                     }.show()
                             }, panel.layoutParams())
                         }
-                    }.onFailure { error -> status.text = error.localizedMessage ?: panel.localize("操作失败") }
+                    }.onFailure { error ->
+                        if (error !is MissingRecord) Log.e("DatabaseLabs", "SQLite", error)
+                        status.text = panel.localize(if (error is MissingRecord) "没有找到原记录" else "数据库操作失败")
+                    }
                 }
             }
         }

@@ -1,0 +1,11 @@
+{
+  "module": "JobsKotlinMobileDB",
+  "aar": "JobsKotlinMobileDB-debug.aar",
+  "date": "2026-12-26",
+  "sha": "63f65557270849132f6e793989435aae9d8c4bc8f5f7de8607a105a52f176569",
+  "task": "connectedDebugAndroidTest",
+  "environment": "API 36 · arm64 模拟器",
+  "cases": [
+    "reopensAndAcknowledgesTheSameOfflineMessage"
+  ]
+}

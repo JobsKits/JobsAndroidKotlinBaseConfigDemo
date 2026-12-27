@@ -28,7 +28,10 @@ public class Catalog(context: Context) {
         if (tokens.isEmpty()) return emptyList()
         fun match(entry: CatalogNode, context: String): List<CatalogNode> {
             val title = "${entry.title} ${translate(entry.title)}"
-            val content = normalize("$context $title ${entry.id} ${entry.swiftType} ${entry.subtitle} ${entry.section} ${translate(entry.section)}")
+            val subtitle = "${entry.subtitle} ${translate(entry.subtitle)}"
+            val navigation = "${entry.navigationTitle} ${translate(entry.navigationTitle)}"
+            val content = normalize("$context $title ${entry.id} ${entry.swiftType} $subtitle $navigation " +
+                "${entry.section} ${translate(entry.section)}")
             val result = if (tokens.all(content::contains)) listOf(entry) else emptyList()
             return result + entry.children.flatMap { match(it, "$context $title") }
         }
