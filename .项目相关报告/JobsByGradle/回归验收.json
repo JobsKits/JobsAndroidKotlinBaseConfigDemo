@@ -91,7 +91,7 @@
         "b6ca606914c14f90da8134d6d164bbca9dafab983d2ede81bfaa586c0c4fd80c"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinUI/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinUI/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinAuth",
@@ -109,7 +109,7 @@
         "6d0e214cc35e100ab58623d14b9de9bd9d673f6f77be64951a44810fb2385d82"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinAuth/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinAuth/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinAvatar",
@@ -127,7 +127,7 @@
         "870c6f7667fdb99b3a23b4aa3d9f54d582b9a178cfd6bb2288e14799333f8fba"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinAvatar/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinAvatar/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinRefresh",
@@ -145,7 +145,7 @@
         "90949673db924b3967d4176bfcbe31d03bfc8c5dd822a0fa9a0524eda10452a5"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinRefresh/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinRefresh/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinPhotoSource",
@@ -162,7 +162,7 @@
         "ebf278e9a9febbd1ad1eaa4cda6fd8d8f813e4d8027f8031499d3f0a49cb2f72"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinPhotoSource/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinPhotoSource/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinMessages",
@@ -181,7 +181,7 @@
         "45330aa42a631476f549c16a96c895cf31bba095c89f1cfdd129619341df70ce"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinMessages/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinMessages/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinMediaGrid",
@@ -203,7 +203,7 @@
         "src/androidTest/java/com/jobs/mediagrid/JobsMediaGridContractTest.kt",
         "src/main/java/com/jobs/mediagrid/JobsMediaGrid.kt"
       ],
-      "report": "JobsByGradle/JobsKotlinMediaGrid/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinMediaGrid/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinMobileDB",
@@ -220,7 +220,7 @@
         "40774b5f29d9ae2fb5fd293430aff5eabfb4bd04d922f4aae6b9c75d6bd07cb3"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinMobileDB/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinMobileDB/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinBarcode",
@@ -240,7 +240,7 @@
         "2c7a842f52390b4a53a4fb919743b3e30d7b2bff4b86ebd5e2eecf57f28ebfb3"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinBarcode/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinBarcode/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinTimer",
@@ -262,7 +262,7 @@
         "19bdbecd5bb1c137f6beadd22dd9c1d4d23943f4c5bd18c143789692e74d2ece"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinTimer/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinTimer/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinNetworking",
@@ -285,7 +285,7 @@
         "fdf904ce060b612846acabf7c77bde5b9d714864e2a9491ff8bf7b6d67eaf54e"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinNetworking/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinNetworking/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinClipboard",
@@ -302,7 +302,7 @@
         "8922955054f787981850b93cf7ae52889c80c1622d18d5f61b322d5c74fc5294"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinClipboard/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinClipboard/.官网/验证记录.json"
     },
     {
       "module": "JobsKotlinPDF",
@@ -319,7 +319,7 @@
         "5722cf6c832089c29638b1dc167bb9108a6843995de0c75a5d82d2cf6b5f85bf"
       ],
       "sourceChangesAfterRename": [],
-      "report": "JobsByGradle/JobsKotlinPDF/官网/验证记录.json"
+      "report": "JobsByGradle/JobsKotlinPDF/.官网/验证记录.json"
     }
   ],
   "lint": [
