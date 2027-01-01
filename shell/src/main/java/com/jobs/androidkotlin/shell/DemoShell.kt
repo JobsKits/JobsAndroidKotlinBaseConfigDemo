@@ -226,15 +226,24 @@ public class DemoShell(
         worldClockTick?.let(handler::removeCallbacks)
         worldClockTick = null
         homeScroller = null
-        val frame = FrameLayout(activity).apply {
-            val rootPage = stack.lastOrNull()
+        val rootPage = stack.lastOrNull()
+        val constrainColumn = !showingSplash && (rootPage == null || rootPage.startsWith("@"))
+        val column = vertical().apply { isFocusableInTouchMode = true }
+        val frame = object : FrameLayout(activity) {
+            override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+                if (constrainColumn) {
+                    val available = View.MeasureSpec.getSize(widthSpec) - paddingLeft - paddingRight
+                    column.layoutParams.width = available.coerceIn(0, dp(840))
+                }
+                super.onMeasure(widthSpec, heightSpec)
+            }
+        }.apply {
             val fill = if (!showingSplash && (rootPage == null || rootPage == searchRoute)) {
                 colors.plainBackground
             } else colors.background
             setBackgroundColor(fill)
         }
-        val column = vertical().apply { isFocusableInTouchMode = true }
-        frame.addView(column, FrameLayout.LayoutParams(-1, -1))
+        frame.addView(column, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER_HORIZONTAL))
         stage = frame
         appliedColors = colors
         appliedLocale = appearance.languageKey
@@ -247,7 +256,7 @@ public class DemoShell(
             frame.setOnApplyWindowInsetsListener { _, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 val keyboard = insets.getInsets(WindowInsets.Type.ime())
-                column.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard.bottom))
+                frame.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard.bottom))
                 insets
             }
             frame.requestApplyInsets()
@@ -391,8 +400,12 @@ public class DemoShell(
         if (home && appearance.showClock) {
             val directory = FrameLayout(activity)
             directory.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-            CatalogFloatingClock(directory, clockPosition, tr("当前时间"), appearance.locale, colors, ::openClock) {
+            val clock = CatalogFloatingClock(directory, clockPosition, tr("当前时间"), appearance.locale, colors, ::openClock) {
                 appearance.showClock = false
+                content.setPadding(dp(inset), dp(8), dp(inset), dp(20))
+            }
+            clock.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                content.setPadding(dp(inset), bottom - top + dp(8), dp(inset), dp(20))
             }
             column.addView(directory, LinearLayout.LayoutParams(-1, 0, 1f))
         } else column.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -853,19 +866,23 @@ public class DemoShell(
         if (selected >= 0) menu.setSelection(selected)
     }
 
+    private fun drawerWidth(available: Int) = minOf(available / 2, dp(360))
+
     private fun showDrawer() {
         if (drawer != null) return
         val host = stage ?: return
-        val homeColumn = host.getChildAt(0)
         val menu = vertical().apply {
             setBackgroundColor(colors.surface)
             isClickable = true
         }
+        val panel = ScrollView(activity).apply {
+            isFillViewport = true
+            addView(menu)
+        }
         // The replacement root receives its size and insets after a theme rebuild.
         val overlay = object : FrameLayout(activity) {
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-                menu.layoutParams.width = View.MeasureSpec.getSize(widthSpec) / 2
-                menu.setPadding(0, homeColumn.paddingTop, 0, homeColumn.paddingBottom)
+                panel.layoutParams.width = drawerWidth(View.MeasureSpec.getSize(widthSpec))
                 super.onMeasure(widthSpec, heightSpec)
             }
         }.apply {
@@ -896,13 +913,13 @@ public class DemoShell(
         menu.addView(header, LinearLayout.LayoutParams(-1, dp(110)))
         drawerRow(menu, tr("最近浏览"), R.drawable.jobs_nav_recent, ::openRecent)
         drawerRow(menu, tr("设置"), R.drawable.jobs_nav_setting, ::openSettings)
-        val width = host.width / 2
-        overlay.addView(menu, FrameLayout.LayoutParams(0, -1, Gravity.START))
+        val width = drawerWidth(host.width - host.paddingLeft - host.paddingRight)
+        overlay.addView(panel, FrameLayout.LayoutParams(0, -1, Gravity.START))
         host.addView(overlay, FrameLayout.LayoutParams(-1, -1))
         drawer = overlay
         if (width > 0) {
-            menu.translationX = -width.toFloat()
-            menu.animate().translationX(0f).setDuration(210).start()
+            panel.translationX = -width.toFloat()
+            panel.animate().translationX(0f).setDuration(210).start()
         }
     }
 

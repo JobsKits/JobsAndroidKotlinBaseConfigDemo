@@ -151,7 +151,10 @@ class RouteThemeTest {
         scenario.onActivity {
             val drawer = described(it, "关闭侧滑菜单") as ViewGroup
             assertTrue(drawer.width > 0)
-            assertEquals(drawer.width / 2, drawer.getChildAt(0).width)
+            val density = drawer.resources.displayMetrics.density
+            assertEquals(minOf(drawer.width / 2, (360 * density + .5f).toInt()), drawer.getChildAt(0).width)
+            val stage = drawer.parent as ViewGroup
+            assertEquals(minOf(drawer.width, (840 * density + .5f).toInt()), stage.getChildAt(0).width)
             drawer.performClick()
         }
         switchSystem(scenario, false)

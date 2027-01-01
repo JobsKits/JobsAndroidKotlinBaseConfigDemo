@@ -2,7 +2,7 @@ package com.jobs.androidkotlin.demos
 
 public object DemoRoutes {
     val implemented: Set<String> get() = DatabaseLabs.IDS + TimerLabs.IDS + ControlLabs.IDS +
-        BusinessLabs.IDS + NetworkLabs.IDS + ExtraLabs.IDS + ContainerLabs.IDS + PlatformLabs.IDS + InteractionLabs.IDS +
+        BusinessLabs.IDS + NetworkLabs.IDS + ExtraLabs.IDS + EngineBridgeLab.IDS + ContainerLabs.IDS + PlatformLabs.IDS + InteractionLabs.IDS +
         ContactIndexLab.ID + HomeLinkageLab.IDS + MediaGridLab.IDS + MobileDatabaseLab.ID + JobsRemoteKitsLab.ID
 
     fun render(id: String, panel: DemoPanel): Boolean {
@@ -17,6 +17,7 @@ public object DemoRoutes {
             in NetworkLabs.IDS -> NetworkLabs.render(panel, id)
             in ExtraLabs.IDS -> ExtraLabs.render(panel, id)
             in ContainerLabs.IDS -> ContainerLabs.render(panel, id)
+            in EngineBridgeLab.IDS -> EngineBridgeLab.render(panel, id)
             in PlatformLabs.IDS -> PlatformLabs.render(panel, id)
             in InteractionLabs.IDS -> InteractionLabs.render(panel, id)
             in HomeLinkageLab.IDS -> HomeLinkageLab.render(panel, id)

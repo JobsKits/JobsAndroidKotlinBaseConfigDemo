@@ -56,7 +56,6 @@ class CatalogFloatingClock(
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         gravity = Gravity.CENTER
         setPadding(dp(15), dp(7), dp(15), dp(7))
-        maxWidth = (resources.displayMetrics.widthPixels * 0.68f).roundToInt()
         isFocusable = true
         setOnClickListener { open() }
         setOnLongClickListener {
@@ -67,6 +66,11 @@ class CatalogFloatingClock(
         tick.run()
         addOnLayoutChangeListener(hostLayoutListener)
         host.addView(this, FrameLayout.LayoutParams(-2, -2))
+    }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val limit = (MeasureSpec.getSize(widthSpec) * 0.68f).roundToInt()
+        super.onMeasure(MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST), heightSpec)
     }
 
     override fun onAttachedToWindow() {
